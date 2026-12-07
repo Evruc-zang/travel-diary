@@ -20,6 +20,8 @@ const SEED_URL = "data/trips.json";
 const $ = (selector, scope = document) => scope.querySelector(selector);
 const $$ = (selector, scope = document) => Array.from(scope.querySelectorAll(selector));
 
+const GLOBE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18"></path><ellipse cx="12" cy="12" rx="4" ry="9"></ellipse></svg>';
+
 const els = {
   yearList: $("#yearList"),
   railStats: $("#railStats"),
@@ -562,7 +564,7 @@ function emptyState() {
   const searching = state.query.trim();
   return `
     <div class="empty-state">
-      <span class="empty-glyph" aria-hidden="true">${searching ? "?" : "TD"}</span>
+      <span class="empty-glyph" aria-hidden="true">${searching ? "?" : GLOBE_ICON}</span>
       <h3>${searching ? `Nothing matches “${escapeHtml(searching)}”` : "No entries yet"}</h3>
       <p>${searching ? "Try another city, tag or keyword — or clear the search to see every entry." : "Add your first trip: photos and videos on the left, notes on the right. It lands in the right month automatically."}</p>
       <button class="btn btn-primary" type="button" data-action="${searching ? "clear-search" : "add-trip"}">${searching ? "Clear search" : "+ Add first trip"}</button>
