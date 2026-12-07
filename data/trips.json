@@ -1,0 +1,167 @@
+{
+  "meta": {
+    "title": "Travel Diary",
+    "subtitle": "左边放照片和视频，右边写旅途说明，按月归档去过的城市。",
+    "owner": "Evruc-zang",
+    "version": "2027.1.0",
+    "site": "https://evruc-zang.github.io/travel-diary/",
+    "demo": true
+  },
+  "trips": [
+    {
+      "id": "trip_2026_12_kyoto",
+      "city": "京都",
+      "cityEn": "Kyoto",
+      "country": "日本 · 关西",
+      "start": "2026-12-03",
+      "end": "2026-12-07",
+      "summary": "赶在红叶落尽之前，去京都走了五天。",
+      "note": "清晨六点从东福寺走出来，通天桥上的红叶还没被人群填满。沿着鸭川往北走，河水很浅，鹭鸶站在石头上发呆。傍晚在祇园附近迷路，拐进一条只容一人通过的小巷，木门里飘出煮物和味噌的香气。",
+      "tags": [
+        "红叶",
+        "寺院",
+        "散步"
+      ],
+      "media": [
+        {
+          "id": "ph_kyoto_1",
+          "type": "image",
+          "src": "assets/images/demo-kyoto-hero.svg",
+          "caption": "东福寺，红叶与鸟居",
+          "alt": "暖色夕阳下的京都鸟居与红叶"
+        },
+        {
+          "id": "ph_kyoto_2",
+          "type": "image",
+          "src": "assets/images/demo-kyoto-detail.svg",
+          "caption": "落在石阶上的枫叶",
+          "alt": "深红色背景中散落的金色枫叶"
+        }
+      ]
+    },
+    {
+      "id": "trip_2026_11_dali",
+      "city": "大理",
+      "cityEn": "Dali",
+      "country": "中国 · 云南",
+      "start": "2026-11-08",
+      "end": "2026-11-14",
+      "summary": "把一周的时间，交给了苍山的云和洱海的风。",
+      "note": "在洱海边住了一周。每天醒来的第一件事是拉开窗帘看苍山的云，云很低，像挂在半山腰的棉絮。租了一辆电动车沿环海路慢慢骑，遇到喜欢的村子就停下来喝一杯咖啡。",
+      "tags": [
+        "洱海",
+        "苍山",
+        "慢生活"
+      ],
+      "media": [
+        {
+          "id": "ph_dali_1",
+          "type": "image",
+          "src": "assets/images/demo-dali-hero.svg",
+          "caption": "洱海边的清晨",
+          "alt": "苍山洱海的清晨，湖面有一只小船"
+        },
+        {
+          "id": "ph_dali_2",
+          "type": "image",
+          "src": "assets/images/demo-dali-detail.svg",
+          "caption": "月亮升起来的时候",
+          "alt": "深蓝色夜空下倒映在湖面的满月"
+        }
+      ]
+    },
+    {
+      "id": "trip_2026_10_lisbon",
+      "city": "里斯本",
+      "cityEn": "Lisbon",
+      "country": "葡萄牙",
+      "start": "2026-10-21",
+      "end": "2026-10-27",
+      "summary": "在七座山丘之间，追着电车和夕阳走。",
+      "note": "电车爬坡时发出金属摩擦的声音，像整座城市在轻轻咳嗽。在阿尔法玛迷路是件好事，每一条巷子尽头都有一扇看得见河的门。傍晚坐在圣乔治城堡的墙根，看夕阳把屋顶染成橘红色。",
+      "tags": [
+        "电车",
+        "老城",
+        "日落"
+      ],
+      "media": [
+        {
+          "id": "ph_lisbon_1",
+          "type": "image",
+          "src": "assets/images/demo-lisbon-hero.svg",
+          "caption": "阿尔法玛的黄色电车",
+          "alt": "里斯本老城的黄色电车与橘色屋顶"
+        },
+        {
+          "id": "ph_lisbon_2",
+          "type": "image",
+          "src": "assets/images/demo-lisbon-detail.svg",
+          "caption": "蓝白瓷砖墙",
+          "alt": "蓝白相间的葡萄牙瓷砖花纹"
+        }
+      ]
+    },
+    {
+      "id": "trip_2025_09_chengdu",
+      "city": "成都",
+      "cityEn": "Chengdu",
+      "country": "中国 · 四川",
+      "start": "2025-09-12",
+      "end": "2025-09-15",
+      "summary": "在茶馆里学会，把时间浪费得理直气壮。",
+      "note": "人民公园的鹤鸣茶社，竹椅一坐就是一下午。盖碗茶续了三次水，旁边的大爷在掏耳朵，麻将声从树荫底下传过来。晚上去吃串串，辣得说不出话，却还想再拿一串。",
+      "tags": [
+        "茶馆",
+        "市井",
+        "辣"
+      ],
+      "media": [
+        {
+          "id": "ph_chengdu_1",
+          "type": "image",
+          "src": "assets/images/demo-chengdu-hero.svg",
+          "caption": "鹤鸣茶社的下午",
+          "alt": "雾气中的成都老茶馆与竹椅"
+        },
+        {
+          "id": "ph_chengdu_2",
+          "type": "image",
+          "src": "assets/images/demo-chengdu-detail.svg",
+          "caption": "一壶茶，两只杯",
+          "alt": "深色木桌上俯拍的茶壶与两只茶杯"
+        }
+      ]
+    },
+    {
+      "id": "trip_2025_05_hangzhou",
+      "city": "杭州",
+      "cityEn": "Hangzhou",
+      "country": "中国 · 浙江",
+      "start": "2025-05-02",
+      "end": "2025-05-04",
+      "summary": "五月的西湖，一场雨把时间下慢了。",
+      "note": "五月的西湖边，柳絮已经落完了。从断桥走到苏堤，中途在长椅上看了一场雨。雨停之后，湖面像一块被擦干净的玻璃，远处的雷峰塔只剩一个淡淡的影子。",
+      "tags": [
+        "西湖",
+        "雨",
+        "苏堤"
+      ],
+      "media": [
+        {
+          "id": "ph_hangzhou_1",
+          "type": "image",
+          "src": "assets/images/demo-hangzhou-hero.svg",
+          "caption": "雨后的拱桥",
+          "alt": "烟雨中西湖的石拱桥与柳树"
+        },
+        {
+          "id": "ph_hangzhou_2",
+          "type": "image",
+          "src": "assets/images/demo-hangzhou-detail.svg",
+          "caption": "西湖里的睡莲",
+          "alt": "绿色荷塘中盛开的粉色睡莲"
+        }
+      ]
+    }
+  ]
+}
