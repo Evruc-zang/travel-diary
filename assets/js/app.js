@@ -601,6 +601,7 @@ function renderTimeline() {
   els.timeline.innerHTML = groupedByMonth(trips)
     .map(([key, list], index) => monthBlock(key, list, index))
     .join("");
+  observeEntryVideos();
 }
 
 function monthBlock(key, list, index) {
@@ -694,10 +695,37 @@ function videoMarkup(media, className, opts = {}) {
 // (a <video controls> inside a <button> is invalid and hijacks the click).
 function videoThumb(media, city) {
   const label = escapeHtml(media.alt || `${city} video`);
-  const inner = media.poster
-    ? `<img src="${escapeHtml(media.poster)}" alt="${label}" loading="lazy" decoding="async">`
-    : `<span class="media-empty" aria-hidden="true">▶</span>`;
-  return `${inner}<span class="media-play" aria-hidden="true">▶</span>`;
+  const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Autoplay a muted looping preview inline; fall back to a still poster when
+  // the visitor prefers reduced motion.
+  if (reduce) {
+    const inner = media.poster
+      ? `<img src="${escapeHtml(media.poster)}" alt="${label}" loading="lazy" decoding="async">`
+      : `<span class="media-empty" aria-hidden="true">▶</span>`;
+    return `${inner}<span class="media-play" aria-hidden="true">▶</span>`;
+  }
+  const poster = media.poster ? ` poster="${escapeHtml(media.poster)}"` : "";
+  return `<video class="entry-media-video" src="${escapeHtml(media.src)}"${poster} autoplay muted loop playsinline preload="metadata" aria-label="${label}"></video>`;
+}
+
+// Play entry previews only while they are on screen; pause the rest.
+let entryVideoObserver = null;
+function observeEntryVideos() {
+  if (!("IntersectionObserver" in window)) return;
+  if (!entryVideoObserver) {
+    entryVideoObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        const video = entry.target;
+        if (entry.isIntersecting) {
+          const played = video.play();
+          if (played && played.catch) played.catch(() => {});
+        } else {
+          video.pause();
+        }
+      });
+    }, { threshold: 0.25 });
+  }
+  $$(".entry video.entry-media-video").forEach((video) => entryVideoObserver.observe(video));
 }
 
 function emptyState() {
