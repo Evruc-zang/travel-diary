@@ -47,7 +47,7 @@ Hero：大标题 "Travel Diary"   →   一句话说明
   右：城市名（25px bold）
       [media][detail][map][标签]  蓝色链接行
       国家/地区 · 日期区间 · days
-      TL;DR: 一句话概括
+      Image: 一句话概括（表单里标签显示为 Image，数据字段仍是 summary）
       正文（默认 3 行）
       底部：标签 + 「2 photos →」
 右侧面板（点任意记录打开）：城市大图/播放器、缩略图网格、Add photos / videos、放大、说明、Edit note、Delete entry

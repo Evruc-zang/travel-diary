@@ -1,7 +1,7 @@
 /* =========================================================
    Travel Diary
    Left: photos & videos (add, drag & drop, open in lightbox)
-   Right: written notes (title, links, TL;DR, body)
+   Right: written notes (title, links, Image, body)
    Grouped by month; data stays in the browser (IndexedDB).
    ========================================================= */
 
@@ -575,7 +575,7 @@ function entryCard(trip) {
         <p class="entry-venue">${escapeHtml(trip.country || "—")}</p>
         <p class="entry-sub">${fullRange(trip)} · ${daysBetween(trip.start, trip.end)} days</p>
         <p class="entry-links">${links.map((l, i) => (i ? `<span class="link-sep">·</span>${l}` : l)).join("")}</p>
-        ${trip.summary ? `<p class="entry-tldr"><strong>TL;DR:</strong> ${highlight(trip.summary, state.query)}</p>` : ""}
+        ${trip.summary ? `<p class="entry-tldr"><strong>Image:</strong> ${highlight(trip.summary, state.query)}</p>` : ""}
         ${trip.note ? `<p class="entry-note">${highlight(trip.note, state.query)}</p>` : ""}
         <div class="entry-foot">
           <div class="tags">${tags}</div>
@@ -691,7 +691,7 @@ function renderDetail() {
       <button class="add-media-btn" type="button" data-add-media="${trip.id}"><span aria-hidden="true">+</span><span>Add photos / videos</span></button>
       ${current ? `<button class="add-media-btn" type="button" data-open-lightbox="${index}" aria-label="View larger"><span aria-hidden="true">⤢</span></button>` : ""}
     </div>
-    ${trip.summary ? `<p class="entry-tldr" style="margin-top:16px"><strong>TL;DR:</strong> ${escapeHtml(trip.summary)}</p>` : ""}
+    ${trip.summary ? `<p class="entry-tldr" style="margin-top:16px"><strong>Image:</strong> ${escapeHtml(trip.summary)}</p>` : ""}
     ${trip.note ? `<div class="detail-note"><p>${escapeHtml(trip.note)}</p></div>` : ""}
     ${tags ? `<div class="tags" style="margin-top:14px">${tags}</div>` : ""}
     <div class="detail-actions">
