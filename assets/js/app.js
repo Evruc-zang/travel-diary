@@ -1806,6 +1806,16 @@ async function init() {
   if (stored && Array.isArray(stored.trips) && stored.trips.length) {
     state.trips = normalizeTrips(stored.trips);
     state.demoIds = new Set(Array.isArray(stored.demoIds) ? stored.demoIds : []);
+    // A browser that only holds the built-in sample should pick up the published
+    // (real) entries instead of being stuck on the old demo forever.
+    const onlySample = state.trips.length > 0 && state.trips.every((t) => state.demoIds.has(t.id));
+    if (onlySample) {
+      const { trips, meta } = await loadSeed();
+      if (trips.length && !(meta && meta.demo)) {
+        state.trips = trips;
+        state.demoIds = new Set();
+      }
+    }
     state.selectedId = getTrip(stored.selectedId) ? stored.selectedId : null;
     state.theme = stored.theme === "night" ? "night" : "day";
     state.savedAt = stored.savedAt || null;
