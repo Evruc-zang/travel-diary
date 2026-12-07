@@ -1,0 +1,197 @@
+# SKILL：Travel Diary · 旅行城市记录
+
+一本可以自己生长的旅行日记：**左边放照片/视频，右边写文字说明，按月归档去过的城市**。
+纯静态网页（无构建、无依赖、无 CDN），可以直接部署到 GitHub Pages，得到一个可访问的链接。
+
+参考版式：出版物式列表（left media / right text），类似论文站 "Selective Publications"，标题为 **Travel Diary**。
+
+---
+
+## 什么时候用这个 skill
+
+当用户想要：
+
+- 「按月份记录去过的城市 / 旅行轨迹 / 足迹」
+- 一个有链接、能在手机和电脑上打开的旅行记录主页
+- 每条记录 **左边是照片或视频、右边是文字说明**
+- 能自己加照片、视频、写说明，也能让所有访问者看到（发布到 GitHub Pages）
+
+---
+
+## 产出物
+
+| 文件 | 作用 |
+| --- | --- |
+| `index.html` | 页面骨架：品牌栏、Hero（标题 Travel Diary）、年份/统计/搜索索引条、按月列表、右侧详情抽屉、表单、数据对话框、大图预览 |
+| `assets/css/style.css` | 样式：白底出版物式排版、左媒体右文字、夜间主题、响应式（1020 / 820 断点） |
+| `assets/js/app.js` | 逻辑：IndexedDB 本地存储、增删改、图片压缩、视频缩略图、拖拽上传、导出/导入、搜索高亮 |
+| `data/trips.json` | **演示数据**，同时是「所有访问者看到的默认记录」 |
+| `assets/images/` | 演示插画（SVG）与 favicon，可替换成自己的照片 |
+| `scripts/add-trip.mjs` | 命令行往 `data/trips.json` 追加/更新一条记录（给 agent 或终端用） |
+| `.nojekyll` | 让 GitHub Pages 跳过 Jekyll |
+
+---
+
+## 页面结构
+
+```
+顶部栏：TD / Travel Diary · 旅行记录 · 按月归档   ｜ 数据 · 夜间 · ＋添加旅程
+Hero：TRAVEL DIARY / 旅行记录   →   大标题 "Travel Diary"   →   一句话说明
+索引条：年份筛选（全部 5 / 2026 3 / 2025 2）· 统计（城市/月份/媒体/在途天数）· 搜索
+按月分组：大号月份数字（12 2026 / DEC · 2026 / 十二月 / 1 座城市 · 2 项媒体）
+每条记录（出版物式，左媒体右文字）：
+  左：4:3 媒体框（照片或视频首帧）+ PHOTO/VIDEO 标记 + 项数 + 右上角缩略图条
+  右：城市名 + 英文名
+      [media][detail][map][标签]  蓝色链接行
+      国家/地区 · 日期区间 · 天数
+      TL;DR: 一句话概括
+      正文（默认 3 行）
+      底部：标签 + 「打开 · N 项媒体」
+右侧抽屉（点任意记录打开）：城市大图/播放器、缩略图网格、＋添加照片/视频、放大、说明、编辑、删除
+```
+
+交互要点：
+
+- 点整条记录、媒体、`[detail]`、缩略图条 → 打开右侧详情抽屉，并切到对应媒体。
+- `[media]` → 直接大图预览；`[map]` → Google 地图搜索城市；`[标签]` → 立即搜索该标签。
+- 抽屉里可以 **点「＋ 添加照片 / 视频」或把文件直接拖进抽屉**。
+- 「数据」→ 导出 JSON 备份 / 导入 JSON / 恢复演示内容 / 清空本机记录。
+- `Esc` 关闭大图 → 抽屉；方向键切换媒体。
+
+---
+
+## 两种「加记录」的方式（重要）
+
+1. **在网页里加（自己看）**：右上角「＋ 添加旅程」→ 存进当前浏览器的 IndexedDB。
+   - 可以随时改、上传照片/视频、拖动排序入口、编辑说明。
+   - 只有这台设备 + 这个浏览器能看到。
+2. **改 `data/trips.json`（所有人看）**：push 之后 GitHub Pages 更新，任何访问者都能看到。
+   - 适合「正式发布」的行程，也是给 agent 批量录入的入口。
+
+两边可以互相流转：网页「数据」→「导出 JSON 备份」，得到的 `trips` 数组可以直接写回 `data/trips.json`。
+
+> 首次访问时浏览器里没有存档，页面会用 `data/trips.json` 作为演示内容，并在右上角显示「演示内容 · 换成我的」。
+
+---
+
+## 数据格式
+
+```json
+{
+  "meta": {
+    "title": "Travel Diary",
+    "subtitle": "左边放照片和视频，右边写旅途说明，按月归档去过的城市。",
+    "owner": "Evruc-zang",
+    "version": "2027.1.0",
+    "demo": true
+  },
+  "trips": [
+    {
+      "id": "trip_2026_10_lisbon",
+      "city": "里斯本",
+      "cityEn": "Lisbon",
+      "country": "葡萄牙",
+      "start": "2026-10-21",
+      "end": "2026-10-27",
+      "summary": "一句话 TL;DR，显示在正文上方。",
+      "note": "更长的文字说明，可以换行。",
+      "tags": ["电车", "老城"],
+      "media": [
+        { "type": "image", "src": "assets/images/lisbon-1.jpg", "caption": "28 路电车", "alt": "里斯本黄色电车" },
+        { "type": "video", "src": "assets/media/lisbon.webm", "poster": "assets/images/lisbon-1.jpg", "caption": "傍晚的电车" }
+      ]
+    }
+  ]
+}
+```
+
+字段规则：
+
+- `id` 建议 `trip_YYYY_MM_slug`，全站唯一；重复会自动改写。
+- `start` / `end` 用 `YYYY-MM-DD`；`end` 不早于 `start`；只写 `start` 时按单日旅程处理。
+- **月份分组取 `start` 的月份**——要记在某个月，就把开始日期写在该月。
+- `media[].type` 只能是 `image` 或 `video`（缺省按图片处理）。
+- `media[].src` 支持：相对路径（推荐，放 `assets/images/`、`assets/media/`）、`https://…`、`data:image/…` / `data:video/…`。
+- 网页上传：照片会压缩成最长边 1800px 的 JPEG（约 200–500KB），视频保留原文件但单条上限 60MB；每条旅程最多 30 项媒体。
+- `poster` 是视频封面（可选）；网页添加视频时会自动截帧生成。
+
+---
+
+## 命令行添加记录
+
+```powershell
+# 追加一条记录（媒体留空，之后在网页里上传，或手动写 media）
+node scripts/add-trip.mjs --city "京都" --en "Kyoto" --country "日本 · 关西" `
+  --start 2026-12-03 --end 2026-12-07 --tags "红叶,寺院" `
+  --summary "赶在红叶落尽之前，去京都走了五天。" `
+  --note "清晨六点从东福寺走出来……"
+
+# 带一张本地图片（会被复制到 assets/images/ 并写成相对路径）
+node scripts/add-trip.mjs --city "杭州" --start 2026-05-02 --image "D:\photos\west-lake.jpg"
+```
+
+脚本只修改 `data/trips.json`，不碰网页存档；改完 `git commit && git push` 即对所有访问者生效。
+
+---
+
+## 部署到 GitHub Pages（命令行，无需 gh CLI）
+
+```powershell
+# 1. 提交
+git init -b main
+git add .
+git commit -m "travel diary: init"
+
+# 2. 建仓库（token 从 git 凭据管理器取，绝不打印）
+$token = ("protocol=https`nhost=github.com`n`n" | git credential fill | Select-String '^password=(.*)$').Matches.Groups[1].Value
+$body = @{ name = "travel-diary"; description = "Travel Diary · 按月份记录的旅行城市主页"; private = $false } | ConvertTo-Json
+Invoke-RestMethod -Method Post -Uri "https://api.github.com/user/repos" -Headers @{ Authorization = "token $token"; "User-Agent" = "dsh" } -Body $body -ContentType "application/json"
+
+# 3. 推送
+git remote add origin https://github.com/<USER>/travel-diary.git
+git push -u origin main
+
+# 4. 开启 Pages（分支部署，不需要 Actions）
+$pages = @{ source = @{ branch = "main"; path = "/" } } | ConvertTo-Json -Depth 3
+Invoke-RestMethod -Method Put -Uri "https://api.github.com/repos/<USER>/travel-diary/pages" -Headers @{ Authorization = "token $token"; "User-Agent" = "dsh"; Accept = "application/vnd.github+json" } -Body $pages -ContentType "application/json"
+
+# 5. 查构建状态（status 变成 built 即可访问）
+Invoke-RestMethod -Uri "https://api.github.com/repos/<USER>/travel-diary/pages/builds/latest" -Headers @{ Authorization = "token $token"; "User-Agent" = "dsh" }
+```
+
+最终链接：
+
+- 仓库名 **不是** `<user>.github.io` → `https://<user>.github.io/<repo>/`
+- 仓库名 **是** `<user>.github.io` → `https://<user>.github.io/`
+
+首次构建通常 30–90 秒。
+
+---
+
+## 本地预览
+
+```powershell
+python -m http.server 8765 --bind 127.0.0.1
+# 打开 http://127.0.0.1:8765/
+```
+
+不要直接双击 `index.html`：`file://` 下 `fetch('data/trips.json')` 会被浏览器拦截。
+
+---
+
+## 改造成自己的版本
+
+1. **标题 / 文案**：`index.html` 里 `.brand-title`、`.hero-title`（Travel Diary）、`.hero-desc`、`<title>`、`meta[name=description]`。
+2. **配色**：`assets/css/style.css` 顶部 `:root`（`--ink`、`--accent`、`--line`、`--media` 等）；夜间模式在 `[data-theme="night"]`。
+3. **字体**：`--font-body` / `--font-mono`，全部系统字体，不依赖 CDN。
+4. **媒体尺寸**：`--media: 300px` 控制左侧媒体栏宽度；`.entry-media { aspect-ratio: 4/3 }` 控制比例。
+5. **正式使用**：把 `data/trips.json` 的 `trips` 换成自己的数组，`meta.demo` 设为 `false`。
+
+---
+
+## 常见问题
+
+- **网页上加了记录，别人看不到？** 正常：页面编辑存在本机 IndexedDB。要让所有人看到，把导出的 JSON 写进 `data/trips.json` 并 push。
+- **视频很大怎么办？** 浏览器里添加的视频会以 base64 存进 IndexedDB，单条上限 60MB；正式发布建议把视频放进 `assets/media/` 并在 `trips.json` 里写相对路径。
+- **换电脑怎么带走？** 「数据」→「导出 JSON 备份」，在另一台设备「导入 JSON」。
+- **隐私**：不要在公开仓库放精确住址、证件照等敏感信息。

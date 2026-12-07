@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<rect width="64" height="64" fill="#f3eee3"/>
+<rect x="7" y="7" width="50" height="50" fill="none" stroke="#1e2922" stroke-width="2"/>
+<path d="M18 20h28M18 31h28M18 42h28" stroke="#b4553a" stroke-width="2"/>
+<text x="32" y="46" font-family="Songti SC, SimSun, serif" font-size="30" text-anchor="middle" fill="#1e2922">旅</text>
+</svg>
