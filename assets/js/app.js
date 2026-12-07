@@ -725,7 +725,25 @@ function observeEntryVideos() {
       });
     }, { threshold: 0.25 });
   }
-  $$(".entry video.entry-media-video").forEach((video) => entryVideoObserver.observe(video));
+  $$(".entry video.entry-media-video").forEach((video) => {
+    primeEntryVideo(video);
+    entryVideoObserver.observe(video);
+  });
+}
+
+// Make sure a preview starts once the media is ready (autoplay can be rejected
+// before metadata loads), and retry on hover.
+function primeEntryVideo(video) {
+  if (video.dataset.primed === "1") return;
+  video.dataset.primed = "1";
+  video.muted = true;
+  const tryPlay = () => {
+    const played = video.play();
+    if (played && played.catch) played.catch(() => {});
+  };
+  video.addEventListener("loadeddata", tryPlay);
+  video.addEventListener("canplay", tryPlay);
+  video.addEventListener("mouseenter", tryPlay);
 }
 
 function emptyState() {
