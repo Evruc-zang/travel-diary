@@ -30,6 +30,7 @@
 | `assets/js/app.js` | 逻辑：IndexedDB 本地存储、增删改、图片压缩、视频缩略图、拖拽上传、导出/导入、搜索高亮 |
 | `data/trips.json` | **演示数据**，同时是「所有访问者看到的默认记录」 |
 | `assets/images/` | 演示插画（SVG）与 favicon，可替换成自己的照片 |
+| `assets/flags/` | 打包的国旗 PNG（`xx.png`，40px 宽，ISO 3166-1 alpha-2 小写），按 `country` 自动匹配 |
 | `scripts/add-trip.mjs` | 命令行往 `data/trips.json` 追加/更新一条记录（给 agent 或终端用） |
 | `.nojekyll` | 让 GitHub Pages 跳过 Jekyll |
 
@@ -59,6 +60,7 @@ Hero：大标题 "Travel Diary"   →   一句话说明
 - `[media]` → 直接大图预览；`[map]` → Google 地图搜索城市；`[标签]` → 立即搜索该标签。
 - 面板里可以 **点「Add photos / videos」或把文件直接拖进面板**。
 - **设首图**：详情面板每个缩略图左上角的 ★ 点一下即设为该条记录的首图（大图预览里也有「Set as cover」）。未设置时默认用第一项。
+- **国旗**：每条记录城市名右上方、以及详情面板国家旁自动显示该国国旗。依据 `country` 文本识别（支持「Malaysia」「China · Zhejiang」「马来西亚」等写法）；国旗 SVG 打包在 `assets/flags/`（ISO 3166-1 alpha-2，全小写文件名），不请求外部 CDN。
 - 「Data」→ Export JSON / Import JSON / Restore sample / Clear everything。
 - `Esc` 关闭大图 → 抽屉；方向键切换媒体。
 

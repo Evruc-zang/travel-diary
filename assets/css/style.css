@@ -509,6 +509,22 @@ mark { padding: 0 1px; background: #d9e7fb; color: inherit; }
 
 /* Right: text column */
 .entry-body { min-width: 0; padding-top: 1px; }
+.entry-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.entry-head .entry-title { min-width: 0; }
+.entry-flag {
+  flex: none;
+  height: 20px;
+  width: auto;
+  max-width: 32px;
+  object-fit: cover;
+  border: 1px solid var(--line);
+  background: #fff;
+}
 .entry-title {
   font-size: 26px;
   font-weight: 700;
@@ -735,6 +751,15 @@ mark { padding: 0 1px; background: #d9e7fb; color: inherit; }
   color: var(--muted);
 }
 .detail-meta span + span::before { content: "·"; margin-right: 9px; color: var(--faint); }
+.detail-flag {
+  display: inline-block;
+  height: 12px;
+  width: auto;
+  margin-right: 5px;
+  vertical-align: -1px;
+  border: 1px solid var(--line);
+  background: #fff;
+}
 
 .detail-stage {
   position: relative;

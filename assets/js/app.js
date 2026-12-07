@@ -16,6 +16,8 @@ const MAX_IMAGE_EDGE = 1800;
 const IMAGE_QUALITY = 0.82;
 const MAX_VIDEO_BYTES = 60 * 1024 * 1024;
 const SEED_URL = "data/trips.json";
+// ISO 3166-1 alpha-2 codes with a bundled flag in assets/flags/ (plus XK = Kosovo).
+const REGION_CODES = "AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW XK".split(" ");
 
 const $ = (selector, scope = document) => scope.querySelector(selector);
 const $$ = (selector, scope = document) => Array.from(scope.querySelectorAll(selector));
@@ -402,6 +404,79 @@ function coverIndex(trip) {
   return cover ? trip.media.indexOf(cover) : 0;
 }
 
+/* ---------- Country flags ---------- */
+
+let regionMapCache = null;
+
+// Build name -> ISO code from the browser's own region names (English + Chinese),
+// so we don't need a hand-written table for every country.
+function regionNameMap() {
+  if (regionMapCache) return regionMapCache;
+  const map = new Map();
+  const add = (name, code) => {
+    const key = String(name || "").trim().toLowerCase();
+    if (key && !map.has(key)) map.set(key, code);
+  };
+  for (const locale of ["en", "zh"]) {
+    let dn = null;
+    try {
+      dn = new Intl.DisplayNames([locale], { type: "region" });
+    } catch (err) {
+      dn = null;
+    }
+    if (!dn) continue;
+    for (const code of REGION_CODES) {
+      try {
+        const name = dn.of(code);
+        if (name && name !== code) add(name, code);
+      } catch (err) {
+        /* unknown code for this locale */
+      }
+    }
+  }
+  const alias = {
+    usa: "US", "united states of america": "US", america: "US", uk: "GB", england: "GB",
+    britain: "GB", "great britain": "GB", holland: "NL", "south korea": "KR", korea: "KR",
+    "north korea": "KP", russia: "RU", vietnam: "VN", "viet nam": "VN", laos: "LA",
+    syria: "SY", bolivia: "BO", tanzania: "TZ", venezuela: "VE", moldova: "MD",
+    macedonia: "MK", "czech republic": "CZ", czechia: "CZ", turkey: "TR", "türkiye": "TR",
+    "ivory coast": "CI", "cote d'ivoire": "CI", "cape verde": "CV", swaziland: "SZ",
+    burma: "MM", myanmar: "MM", uae: "AE", "united arab emirates": "AE",
+    "香港": "HK", "澳门": "MO", "台湾": "TW", "中国": "CN", "日本": "JP", "韩国": "KR",
+    "朝鲜": "KP", "马来西亚": "MY", "新加坡": "SG", "泰国": "TH", "越南": "VN",
+    "印度尼西亚": "ID", "印尼": "ID", "菲律宾": "PH", "葡萄牙": "PT", "西班牙": "ES",
+    "法国": "FR", "德国": "DE", "意大利": "IT", "英国": "GB", "美国": "US", "加拿大": "CA",
+    "澳大利亚": "AU", "新西兰": "NZ", "俄罗斯": "RU", "印度": "IN", "土耳其": "TR", "埃及": "EG"
+  };
+  Object.entries(alias).forEach(([name, code]) => add(name, code));
+  regionMapCache = map;
+  return map;
+}
+
+function countryISO(country) {
+  const raw = String(country || "").trim();
+  if (!raw) return "";
+  const map = regionNameMap();
+  const probes = raw.split(/[·,，/|()（）]+/).map((s) => s.trim()).filter(Boolean);
+  probes.push(raw);
+  for (const probe of probes) {
+    const hit = map.get(probe.toLowerCase());
+    if (hit) return hit.toLowerCase();
+  }
+  for (const probe of raw.split(/[-–—]/).map((s) => s.trim())) {
+    const hit = map.get(probe.toLowerCase());
+    if (hit) return hit.toLowerCase();
+  }
+  return "";
+}
+
+function flagImg(country, className) {
+  const cc = countryISO(country);
+  if (!cc) return "";
+  const label = escapeHtml(country || cc.toUpperCase());
+  return `<img class="${className}" src="assets/flags/${cc}.png" alt="Flag of ${label}" title="${label}" loading="lazy" decoding="async" onerror="this.remove()">`;
+}
+
 function formatClock(iso) {
   if (!iso) return "Not saved yet";
   const d = new Date(iso);
@@ -571,7 +646,10 @@ function entryCard(trip) {
         ${strip ? `<div class="media-strip">${strip}${more}</div>` : ""}
       </div>
       <div class="entry-body">
-        <h3 class="entry-title" id="title-${trip.id}">${highlight(trip.city, state.query)}</h3>
+        <div class="entry-head">
+          <h3 class="entry-title" id="title-${trip.id}">${highlight(trip.city, state.query)}</h3>
+          ${flagImg(trip.country, "entry-flag")}
+        </div>
         <p class="entry-venue">${escapeHtml(trip.country || "—")}</p>
         <p class="entry-sub">${fullRange(trip)} · ${daysBetween(trip.start, trip.end)} days</p>
         <p class="entry-links">${links.map((l, i) => (i ? `<span class="link-sep">·</span>${l}` : l)).join("")}</p>
@@ -676,7 +754,7 @@ function renderDetail() {
     <div class="detail-intro">
       <h3 class="detail-city">${escapeHtml(trip.city)}</h3>
       <p class="detail-meta">
-        <span>${escapeHtml(trip.country || "—")}</span>
+        <span class="detail-country">${flagImg(trip.country, "detail-flag")}${escapeHtml(trip.country || "—")}</span>
         <span>${fullRange(trip)}</span>
         <span>${daysBetween(trip.start, trip.end)} days</span>
         <span>${countLabel(trip.media)}</span>

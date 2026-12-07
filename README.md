@@ -24,6 +24,7 @@ The interface is English throughout and set in Palatino Linotype, with a small g
 - **Add photos** — open an entry → *Add photos / videos*, or drag files onto the panel. Images are compressed to a 1800 px long edge before they are stored, and their width / height are kept so the diary can lay them out at the right proportions.
 - **Add videos** — any format the browser can play (mp4 / webm / mov) is stored and plays inline in the detail panel and lightbox; the first frame is grabbed as the poster.
 - **Set the cover** — choose which photo or video leads each entry: tap the ★ on any thumbnail in the detail panel, or *Set as cover* in the lightbox. Defaults to the first item when none is chosen.
+- **Country flags** — each entry shows its country's flag beside the city name (and in the detail panel), matched from the region / country text. Flags are bundled in `assets/flags/`, so nothing is fetched from a third party.
 - **Notes** — city, region / country, start and end date, a one-line "Image" note (`summary`), the notes body (`note`) and tags.
 - **Year filter and search** — search cities, notes and tags; matches are highlighted, and clicking a tag runs the search.
 - **Lightbox** — full-size media with caption editing, previous / next and delete.
@@ -64,6 +65,7 @@ index.html                page shell
 assets/css/style.css      styles (white publication layout, night theme, responsive)
 assets/js/app.js          interaction and local storage
 assets/images/            demo artwork, favicon, (your photos go here)
+assets/flags/             bundled country flags (ISO 3166-1 alpha-2 PNG, 40px wide)
 assets/media/             video files (created automatically by the CLI)
 data/trips.json           entry data
 scripts/add-trip.mjs      command-line way to add an entry
