@@ -7,15 +7,18 @@
 
 const MONTHS_EN = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
 const MONTHS_LONG = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-const STORAGE_KEY = "travel-diary-state-v1";
-const LEGACY_STORAGE_KEY = "travel-atlas-state-v1";
-const DB_NAME = "travel-diary-db";
+// A second copy of the site (e.g. /personal/) can set data-site on <html> so it
+// keeps its own browser storage instead of sharing the main diary's.
+const SITE_TAG = document.documentElement.getAttribute("data-site") || "";
+const STORAGE_KEY = "travel-diary-state-v1" + (SITE_TAG ? `_${SITE_TAG}` : "");
+const LEGACY_STORAGE_KEY = SITE_TAG ? "" : "travel-atlas-state-v1";
+const DB_NAME = "travel-diary-db" + (SITE_TAG ? `_${SITE_TAG}` : "");
 const DB_STORE = "journal";
 const MAX_MEDIA = 30;
 const MAX_IMAGE_EDGE = 1800;
 const IMAGE_QUALITY = 0.82;
 const MAX_VIDEO_BYTES = 60 * 1024 * 1024;
-const SEED_URL = "data/trips.json";
+const SEED_URL = document.documentElement.getAttribute("data-seed") || "data/trips.json";
 // ISO 3166-1 alpha-2 codes with a bundled flag in assets/flags/ (plus XK = Kosovo).
 const REGION_CODES = "AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW XK".split(" ");
 
