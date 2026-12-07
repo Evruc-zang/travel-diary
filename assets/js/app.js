@@ -1810,9 +1810,10 @@ async function init() {
     state.theme = stored.theme === "night" ? "night" : "day";
     state.savedAt = stored.savedAt || null;
   } else {
-    const { trips } = await loadSeed();
+    const { trips, meta } = await loadSeed();
     state.trips = trips;
-    state.demoIds = new Set(trips.map((t) => t.id));
+    // Only treat the built-in data as a demo when meta.demo isn't explicitly false.
+    state.demoIds = new Set(meta && meta.demo === false ? [] : trips.map((t) => t.id));
   }
 
   applyTheme(state.theme);
