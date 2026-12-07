@@ -1,102 +1,100 @@
 <!doctype html>
-<html lang="zh-CN" data-theme="day">
+<html lang="en" data-theme="day">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Travel Diary · 旅行记录</title>
-  <meta name="description" content="Travel Diary：左侧照片与视频，右侧文字说明，按月份收好去过的城市。">
+  <title>Travel Diary</title>
+  <meta name="description" content="Travel Diary — photos and videos on the left, notes on the right, every city filed under its month.">
   <meta name="theme-color" content="#ffffff">
   <meta property="og:title" content="Travel Diary">
-  <meta property="og:description" content="左边放照片和视频，右边写旅途说明——按月记录去过的城市。">
+  <meta property="og:description" content="Photos and videos on the left, notes on the right. Every city filed under its month.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="assets/images/demo-kyoto-hero.svg">
   <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
-  <a class="skip-link" href="#timeline">跳到旅行记录</a>
+  <a class="skip-link" href="#timeline">Skip to entries</a>
 
-    <header class="mobile-bar">
-      <a class="brand-mini" href="./" aria-label="Travel Diary 首页">
-        <span class="brand-mark">TD</span>
-        <span class="brand-mini-text">Travel Diary<small>旅行记录</small></span>
-      </a>
-      <button id="mobileSearch" class="mobile-icon" type="button" aria-label="搜索" aria-expanded="false">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.2 4.2"></path></svg>
-      </button>
-      <div class="mobile-actions">
-        <div class="mobile-search" id="mobileSearchWrap" hidden>
-          <input id="mobileSearchInput" type="search" placeholder="搜索城市、文字或标签" autocomplete="off" spellcheck="false" aria-label="搜索城市、文字或标签">
-        </div>
-        <label class="sr-only" for="mobileYear">选择年份</label>
-        <select id="mobileYear" class="mobile-year"></select>
-        <button id="dataBtnMobile" class="mobile-data" type="button" aria-label="数据与备份">数据</button>
-        <button id="mobileAdd" class="mobile-add" type="button" aria-label="添加旅程">＋</button>
+  <header class="mobile-bar">
+    <a class="brand-mini" href="./" aria-label="Travel Diary home">
+      <span class="brand-mark">TD</span>
+      <span class="brand-mini-text">Travel Diary</span>
+    </a>
+    <button id="mobileSearch" class="mobile-icon" type="button" aria-label="Search" aria-expanded="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.2 4.2"></path></svg>
+    </button>
+    <div class="mobile-actions">
+      <div class="mobile-search" id="mobileSearchWrap" hidden>
+        <input id="mobileSearchInput" type="search" placeholder="Search cities, notes or tags" autocomplete="off" spellcheck="false" aria-label="Search cities, notes or tags">
       </div>
-    </header>
+      <label class="sr-only" for="mobileYear">Year</label>
+      <select id="mobileYear" class="mobile-year"></select>
+      <button id="dataBtnMobile" class="mobile-data" type="button" aria-label="Data and backup">Data</button>
+      <button id="mobileAdd" class="mobile-add" type="button" aria-label="Add a trip">+</button>
+    </div>
+  </header>
 
   <div class="page">
     <header class="site-header">
       <div class="topline">
-        <a class="brand" href="./" aria-label="Travel Diary 首页">
+        <a class="brand" href="./" aria-label="Travel Diary home">
           <span class="brand-mark">TD</span>
           <span class="brand-copy">
             <span class="brand-title">Travel Diary</span>
-            <span class="brand-kicker">旅行记录 · 按月归档</span>
+            <span class="brand-kicker">Month by month</span>
           </span>
         </a>
-        <nav class="top-actions" aria-label="页面操作">
-          <button id="dataBtn" class="nav-link" type="button">数据 / DATA</button>
-          <button id="themeToggle" class="nav-link" type="button" aria-label="切换夜间模式">
+        <nav class="top-actions" aria-label="Page actions">
+          <button id="dataBtn" class="nav-link" type="button">Data</button>
+          <button id="themeToggle" class="nav-link" type="button" aria-label="Toggle dark mode">
             <span class="theme-icon" aria-hidden="true">◐</span>
-            <span id="themeLabel">夜间</span>
+            <span id="themeLabel">Night</span>
           </button>
-          <button id="addTripBtn" class="nav-cta" type="button">＋ 添加旅程</button>
+          <button id="addTripBtn" class="nav-cta" type="button">+ Add trip</button>
         </nav>
       </div>
 
       <div class="hero">
-        <p class="hero-kicker">TRAVEL DIARY <span>/ 旅行记录</span></p>
         <h1 class="hero-title">Travel Diary</h1>
-        <p class="hero-desc">左边放照片和视频，右边写旅途说明。每座城市按月归档，随时可以再回去看一眼。</p>
+        <p class="hero-desc">Photos and videos on the left, notes on the right. Every city filed under the month it happened.</p>
       </div>
 
       <div class="index-bar">
-        <nav class="year-nav" aria-label="按年份筛选">
-          <span class="index-label">年份 / YEARS</span>
+        <nav class="year-nav" aria-label="Filter by year">
+          <span class="index-label">Years</span>
           <div id="yearList" class="year-list"></div>
         </nav>
         <div class="index-side">
           <div class="rail-stats" id="railStats"></div>
           <label class="search-box" for="searchInput">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.2 4.2"></path></svg>
-            <input id="searchInput" type="search" placeholder="搜索城市、文字或标签" autocomplete="off" spellcheck="false">
-            <button id="searchClear" class="search-clear" type="button" aria-label="清除搜索" hidden>×</button>
+            <input id="searchInput" type="search" placeholder="Search cities, notes or tags" autocomplete="off" spellcheck="false">
+            <button id="searchClear" class="search-clear" type="button" aria-label="Clear search" hidden>×</button>
           </label>
         </div>
       </div>
 
       <div class="header-meta">
-        <p class="meta-note">LEFT: PHOTOS &amp; VIDEOS · RIGHT: NOTES</p>
         <div id="demoBadge" class="demo-badge" hidden>
           <span class="demo-dot" aria-hidden="true"></span>
-          演示内容
-          <button id="demoClear" type="button">换成我的</button>
+          Sample entries
+          <button id="demoClear" type="button">Use my own</button>
         </div>
       </div>
     </header>
 
     <main class="main" id="main">
       <div class="listing-head">
-        <h2>旅行记录 <span>Entries</span></h2>
-        <p>按月份 / BY MONTH</p>
+        <h2>Entries</h2>
+        <p>By month</p>
       </div>
 
-      <section id="timeline" class="timeline" aria-live="polite" aria-label="按月份排列的旅行记录"></section>
+      <section id="timeline" class="timeline" aria-live="polite" aria-label="Travel entries by month"></section>
 
       <footer class="site-foot">
-        <p>Travel Diary <span>·</span> 旅行记录</p>
-        <p>文字、照片与视频保存在你的浏览器里 · 随时可在「数据」中导出</p>
+        <p>Travel Diary</p>
+        <p>Notes, photos and videos stay in this browser — export them any time from Data.</p>
         <p id="footYear">© 2026</p>
       </footer>
     </main>
@@ -104,13 +102,13 @@
 
   <div id="scrim" class="scrim" hidden></div>
 
-  <aside id="detail" class="detail" aria-label="旅程详情" aria-hidden="true">
+  <aside id="detail" class="detail" aria-label="Entry detail" aria-hidden="true">
     <div class="detail-head">
       <div>
-        <p class="eyebrow">ENTRY <span>/ 旅程详情</span></p>
-        <h2 class="detail-title">照片、视频与说明</h2>
+        <p class="eyebrow">Entry</p>
+        <h2 class="detail-title">Media &amp; notes</h2>
       </div>
-      <button id="detailClose" class="round-btn" type="button" aria-label="关闭详情">×</button>
+      <button id="detailClose" class="round-btn" type="button" aria-label="Close detail">×</button>
     </div>
     <div id="detailBody" class="detail-body"></div>
   </aside>
@@ -119,52 +117,48 @@
     <form id="tripForm" method="dialog" novalidate>
       <div class="dialog-head">
         <div>
-          <p class="eyebrow" id="tripDialogKicker">NEW ENTRY</p>
-          <h2 id="tripDialogTitle">添加一段旅程</h2>
+          <p class="eyebrow" id="tripDialogKicker">New entry</p>
+          <h2 id="tripDialogTitle">Add a trip</h2>
         </div>
-        <button type="button" class="round-btn" data-close-dialog aria-label="关闭">×</button>
+        <button type="button" class="round-btn" data-close-dialog aria-label="Close">×</button>
       </div>
 
       <div class="form-grid">
         <label class="field">
-          <span class="field-label">城市名称 <i>*</i></span>
-          <input name="city" type="text" placeholder="例如：京都" maxlength="24" required>
+          <span class="field-label">City <i>*</i></span>
+          <input name="city" type="text" placeholder="Kyoto" maxlength="24" required>
         </label>
         <label class="field">
-          <span class="field-label">英文名</span>
-          <input name="cityEn" type="text" placeholder="Kyoto" maxlength="40">
+          <span class="field-label">Region / country</span>
+          <input name="country" type="text" placeholder="Japan · Kansai" maxlength="30">
         </label>
         <label class="field">
-          <span class="field-label">国家 / 地区</span>
-          <input name="country" type="text" placeholder="日本 · 关西" maxlength="30">
-        </label>
-        <label class="field">
-          <span class="field-label">开始日期 <i>*</i></span>
+          <span class="field-label">Start date <i>*</i></span>
           <input name="start" type="date" required>
         </label>
         <label class="field">
-          <span class="field-label">结束日期</span>
+          <span class="field-label">End date</span>
           <input name="end" type="date">
         </label>
-        <label class="field">
-          <span class="field-label">标签 <small>用逗号分隔</small></span>
-          <input name="tags" type="text" placeholder="红叶, 寺院, 散步" maxlength="80">
+        <label class="field span-2">
+          <span class="field-label">Tags <small>comma separated</small></span>
+          <input name="tags" type="text" placeholder="Autumn leaves, Temples, Walking" maxlength="80">
         </label>
         <label class="field span-2">
-          <span class="field-label">一句话概括</span>
-          <input name="summary" type="text" placeholder="这趟旅程，想先记住什么？" maxlength="60">
+          <span class="field-label">TL;DR</span>
+          <input name="summary" type="text" placeholder="What should you remember first?" maxlength="60">
         </label>
         <label class="field span-2">
-          <span class="field-label">文字说明</span>
-          <textarea name="note" rows="6" placeholder="写下走过的路、吃过的店、遇见的人……" maxlength="1200"></textarea>
+          <span class="field-label">Notes</span>
+          <textarea name="note" rows="6" placeholder="Roads walked, food eaten, people met…" maxlength="1200"></textarea>
         </label>
       </div>
 
       <p id="formError" class="form-error" role="alert" hidden></p>
 
       <div class="dialog-foot">
-        <button type="button" class="btn btn-ghost" data-close-dialog>取消</button>
-        <button type="submit" class="btn btn-primary">保存</button>
+        <button type="button" class="btn btn-ghost" data-close-dialog>Cancel</button>
+        <button type="submit" class="btn btn-primary">Save</button>
       </div>
     </form>
   </dialog>
@@ -172,56 +166,56 @@
   <dialog id="dataDialog" class="dialog data-dialog">
     <div class="dialog-head">
       <div>
-        <p class="eyebrow">YOUR ARCHIVE</p>
-        <h2>数据与备份</h2>
+        <p class="eyebrow">Your archive</p>
+        <h2>Data &amp; backup</h2>
       </div>
-      <button type="button" class="round-btn" data-close-dialog aria-label="关闭">×</button>
+      <button type="button" class="round-btn" data-close-dialog aria-label="Close">×</button>
     </div>
-    <p class="data-lede">这本 Travel Diary 默认保存在当前浏览器里。换设备、清理缓存之前，记得导出一份 JSON 备份。</p>
+    <p class="data-lede">This diary lives in this browser. Before switching devices or clearing data, export a JSON backup.</p>
     <div class="data-status">
-      <div><span>当前记录</span><strong id="dataCount">0 段旅程</strong></div>
-      <div><span>最后保存</span><strong id="dataSaved">尚未保存</strong></div>
+      <div><span>Entries</span><strong id="dataCount">0 entries</strong></div>
+      <div><span>Last saved</span><strong id="dataSaved">Not saved yet</strong></div>
     </div>
     <div class="data-actions">
       <button id="exportBtn" class="data-action" type="button">
         <span class="data-action-icon" aria-hidden="true">↓</span>
-        <span><strong>导出 JSON 备份</strong><small>文字和照片一起打包</small></span>
+        <span><strong>Export JSON</strong><small>Notes and media in one file</small></span>
       </button>
       <button id="importBtn" class="data-action" type="button">
         <span class="data-action-icon" aria-hidden="true">↑</span>
-        <span><strong>导入 JSON</strong><small>从备份恢复整本日记</small></span>
+        <span><strong>Import JSON</strong><small>Restore from a backup</small></span>
       </button>
       <button id="resetSeedBtn" class="data-action" type="button">
         <span class="data-action-icon" aria-hidden="true">↺</span>
-        <span><strong>恢复演示内容</strong><small>重新载入站点自带的示例</small></span>
+        <span><strong>Restore sample</strong><small>Reload the demo entries</small></span>
       </button>
       <button id="clearAllBtn" class="data-action danger" type="button">
         <span class="data-action-icon" aria-hidden="true">×</span>
-        <span><strong>清空所有记录</strong><small>只清空本机，不影响仓库文件</small></span>
+        <span><strong>Clear everything</strong><small>This browser only — the repo is untouched</small></span>
       </button>
     </div>
-    <p class="fineprint">提示：在仓库里直接编辑 <code>data/trips.json</code> 可以让所有访问者看到新的记录；页面上的编辑则属于你自己的本机版本。</p>
+    <p class="fineprint">Editing <code>data/trips.json</code> in the repo publishes entries for every visitor; edits made in the page stay local.</p>
     <div class="publish-note">
-      <strong>想让所有人都看到我的记录？</strong>
-      <span>导出 JSON 后，用 <code>node scripts/add-trip.mjs</code> 或直接改 <code>data/trips.json</code> 提交到仓库即可。</span>
-      <a href="https://github.com/Evruc-zang/travel-diary" target="_blank" rel="noopener">GitHub 仓库 ↗</a>
+      <strong>Want everyone to see my entries?</strong>
+      <span>Export the JSON, then use <code>node scripts/add-trip.mjs</code> or edit <code>data/trips.json</code> and push.</span>
+      <a href="https://github.com/Evruc-zang/travel-diary" target="_blank" rel="noopener">GitHub repo ↗</a>
     </div>
   </dialog>
 
   <div id="lightbox" class="lightbox" hidden>
     <div class="lightbox-backdrop" data-lightbox-close></div>
-    <div class="lightbox-panel" role="dialog" aria-modal="true" aria-label="媒体预览">
-      <button id="lightboxClose" class="lightbox-close" type="button" aria-label="关闭预览">×</button>
-      <button id="lightboxPrev" class="lightbox-nav prev" type="button" aria-label="上一个">‹</button>
+    <div class="lightbox-panel" role="dialog" aria-modal="true" aria-label="Media viewer">
+      <button id="lightboxClose" class="lightbox-close" type="button" aria-label="Close viewer">×</button>
+      <button id="lightboxPrev" class="lightbox-nav prev" type="button" aria-label="Previous">‹</button>
       <figure class="lightbox-figure" id="lightboxFigure"></figure>
-      <button id="lightboxNext" class="lightbox-nav next" type="button" aria-label="下一个">›</button>
+      <button id="lightboxNext" class="lightbox-nav next" type="button" aria-label="Next">›</button>
       <div class="lightbox-info">
-        <p class="eyebrow">MEDIA NOTE <span id="lightboxCounter">1 / 1</span></p>
+        <p class="eyebrow">Media note <span id="lightboxCounter">1 / 1</span></p>
         <label class="lightbox-caption">
-          <span class="sr-only">说明文字</span>
-          <input id="lightboxCaption" type="text" maxlength="80" placeholder="给这张照片写一句说明……">
+          <span class="sr-only">Caption</span>
+          <input id="lightboxCaption" type="text" maxlength="80" placeholder="Write a caption…">
         </label>
-        <button id="lightboxDelete" class="danger-text" type="button">删除这项媒体</button>
+        <button id="lightboxDelete" class="danger-text" type="button">Delete this media</button>
       </div>
     </div>
   </div>

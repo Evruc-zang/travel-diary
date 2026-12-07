@@ -1,91 +1,90 @@
-# Travel Diary · 旅行记录
+# Travel Diary
 
-一本放在网页上的旅行日记：**左边是照片和视频，右边是文字说明，按月份归档去过的城市。**
-纯静态页面，没有构建步骤、没有第三方依赖，可以直接部署到 GitHub Pages。
+A travel diary that lives on a web page: **photos and videos on the left, notes on the right, every city filed under its month.**
+Pure static site — no build step, no dependencies, no tracking. Runs straight from GitHub Pages.
 
-> 在线访问：<https://evruc-zang.github.io/travel-diary/>
+> Live: <https://evruc-zang.github.io/travel-diary/>
 
 ---
 
-## 长什么样
+## What it looks like
 
 ```
 Travel Diary
-左边放照片和视频，右边写旅途说明。每座城市按月归档，随时可以再回去看一眼。
+Photos and videos on the left, notes on the right. Every city filed under the month it happened.
 
-年份 / YEARS   全部 5   2026 3   2025 2        5 城市  5 月份  10 媒体  26 在途     ⌕ 搜索城市、文字或标签
+Years   All 5   2026 3   2025 2        5 cities  5 months  10 media  26 days    ⌕ Search cities, notes or tags
 
-旅行记录  ENTRIES                                                          按月份 / BY MONTH
-12 2026  DEC · 2026 十二月                                        1 座城市 · 2 项媒体
-┌───────────────┐  京都  Kyoto
-│  4:3 照片/视频 │  [media] [detail] [map] [红叶]
-│  PHOTO    2 项 │  日本 · 关西 · 2026年12月3日 – 7日 · 5 天
-│       ▢ ▢     │  TL;DR: 赶在红叶落尽之前，去京都走了五天。
-└───────────────┘  清晨六点从东福寺走出来，通天桥上的红叶还没被人群填满……
-                   [红叶][寺院][散步]                    ● 打开 · 2 张照片
+Entries                                                                    By month
+December 2026                                                    1 city · 2 media
+┌───────────────┐  Kyoto
+│  4:3 photo    │  Japan
+│  PHOTO    2   │  media · map · Autumn leaves
+│       ▢ ▢     │  December 3 – 7, 2026 · 5 days
+└───────────────┘  TL;DR: Five days in Kyoto while the maple leaves were still on the trees.
+                   Out of Tofuku-ji before six, ahead of the crowd on the Tsutenkyo bridge…
+                   [Autumn leaves][Temples][Walking]              2 photos →
 ```
 
-点开任意一条记录，右侧抽屉会展示这条旅程的全部照片 / 视频，可以继续添加、补充说明、编辑或删除。
+Click any entry and the right-hand panel opens with every photo and video of that trip — add more, write a caption, or edit the note.
 
-## 功能
+## Features
 
-- **按月归档**：每条记录按开始日期自动落到对应月份，月份大号数字 + 中英文名。
-- **左媒体 / 右文字**：4:3 媒体框，照片直接显示，视频显示首帧 + ▶ 标记，右上角缩略图条。
-- **加照片**：点「打开」→ 抽屉里「＋ 添加照片 / 视频」，或直接把文件拖进抽屉；照片自动压缩到最长边 1800px。
-- **加视频**：支持 mp4 / webm / mov 等浏览器可播放的格式，自动截取首帧做封面。
-- **文字说明**：城市、英文名、国家地区、起止日期、一句话 TL;DR、正文、标签。
-- **年份筛选 + 搜索**：搜索城市、正文、标签，并高亮命中词；点标签也能直接搜索。
-- **导出 / 导入**：一份 JSON 带走全部文字与媒体，换设备不丢。
-- **夜间模式**、手机端自适应（窄屏变成单栏 + 底部详情页）。
+- **Filed by month** — each entry sorts itself under its start month, with a large month name.
+- **Media left, notes right** — 4:3 frame; photos show directly, videos show a poster frame with ▶; a thumbnail strip sits in the corner.
+- **Add photos** — open an entry → *Add photos / videos*, or drag files into the panel. Images are compressed to a 1800 px long edge before they are stored.
+- **Add videos** — any format the browser can play (mp4 / webm / mov); the first frame is grabbed as the poster.
+- **Notes** — city, region/country, start and end date, a one-line TL;DR (`summary`), the notes body (`note`) and tags.
+- **Year filter and search** — search cities, notes and tags; matches are highlighted, and clicking a tag runs the search.
+- **Export / import** — one JSON file carries every note and every media item to another device.
+- **Night theme**, responsive down to phones (single column, detail becomes a full-screen sheet).
+- **Palatino Linotype** body type with a clean, publication-style layout.
 
-## 怎么加我自己的记录
+## Adding your own trips
 
-有两种方式，按需要选：
-
-| 方式 | 谁能看到 | 适合 |
+| Way | Who sees it | Good for |
 | --- | --- | --- |
-| 网页里点「＋ 添加旅程」，再上传照片/视频 | 只有当前浏览器 | 随手记、私人旅行日记 |
-| 编辑 `data/trips.json` 后 push | 所有访问者 | 正式发布的足迹、想要链接分享的内容 |
+| In the page: *+ Add trip*, then add photos/videos | This browser only | Notes you keep to yourself |
+| Edit `data/trips.json` and push | Every visitor | Entries you want to publish |
 
-网页上的编辑保存在浏览器本地（IndexedDB），**不会**自动写回仓库；
-要发布到网站上，「数据」→「导出 JSON 备份」，把里面的 `trips` 数组写进 `data/trips.json` 再 push。
-也可以直接用命令行：
+Edits made in the page are saved in the browser (IndexedDB) and are **never** written back to the repo.
+To publish, use *Data → Export JSON* and copy the `trips` array into `data/trips.json`, then push — or use the CLI:
 
 ```powershell
-node scripts/add-trip.mjs --city "杭州" --en Hangzhou --country "中国 · 浙江" `
-  --start 2026-05-02 --end 2026-05-04 --tags "西湖,雨" `
-  --summary "五月的西湖，一场雨把时间下慢了。" --image "D:\photos\west-lake.jpg"
+node scripts/add-trip.mjs --city "Hangzhou" --country "China · Zhejiang" `
+  --start 2026-05-02 --end 2026-05-04 --tags "West Lake,Rain" `
+  --summary "One rain shower in May slowed the whole lake down." --image "D:\photos\west-lake.jpg"
 ```
 
-数据字段说明见 [SKILL.md](SKILL.md)。
+Field reference: [SKILL.md](SKILL.md).
 
-## 本地预览
+## Local preview
 
 ```powershell
 python -m http.server 8765 --bind 127.0.0.1
-# 打开 http://127.0.0.1:8765/
+# open http://127.0.0.1:8765/
 ```
 
-直接双击 `index.html` 不行：浏览器会拦截 `fetch('data/trips.json')`。
+Opening `index.html` by double-click will not work — browsers block `fetch('data/trips.json')` on `file://`.
 
-## 目录
+## Structure
 
 ```
-index.html                页面骨架
-assets/css/style.css      样式（白底出版物式、夜间主题、响应式）
-assets/js/app.js          交互与本地存储
-assets/images/            演示插画 / favicon /（你的照片放这里）
-assets/media/             视频文件（使用 --image 添加视频时自动创建）
-data/trips.json           旅程数据
-scripts/add-trip.mjs      命令行添加记录
-SKILL.md                  给 AI agent 的技能说明与完整参数
+index.html                page shell
+assets/css/style.css      styles (white publication layout, night theme, responsive)
+assets/js/app.js          interaction and local storage
+assets/images/            demo artwork, favicon, (your photos go here)
+assets/media/             video files (created automatically by the CLI)
+data/trips.json           entry data
+scripts/add-trip.mjs      command-line way to add an entry
+SKILL.md                  agent-facing instructions and full field reference
 ```
 
-## 部署
+## Deploying
 
-仓库已经是 GitHub Pages 分支部署（`main` 分支根目录），push 即发布。
-换到别的账号 / 仓库时，仓库设置里把 Pages 的来源指到 `main` 的 `/` 即可。
+The repo is already deployed with GitHub Pages from the `main` branch root, so a push publishes.
+For a different account or repo, point Pages at `main` / `/` in the repository settings.
 
-## 许可
+## License
 
-个人项目，自由取用；演示插画由 `scripts/make_demo_art.py` 生成。
+Personal project, free to reuse. The demo artwork is generated by `scripts/make_demo_art.py`.
