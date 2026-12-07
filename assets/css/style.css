@@ -189,6 +189,11 @@ mark { padding: 0 1px; background: #d9e7fb; color: inherit; }
   line-height: 1.85;
   color: var(--muted);
 }
+.hero-translation {
+  font-family: "SimSun", "Songti SC", "STSong", "PMingLiU", "MingLiU", "Noto Serif CJK TC", serif;
+  font-style: italic;
+  letter-spacing: .04em;
+}
 
 .index-bar {
   display: flex;
