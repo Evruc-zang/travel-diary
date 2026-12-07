@@ -442,6 +442,8 @@ function regionNameMap() {
     macedonia: "MK", "czech republic": "CZ", czechia: "CZ", turkey: "TR", "türkiye": "TR",
     "ivory coast": "CI", "cote d'ivoire": "CI", "cape verde": "CV", swaziland: "SZ",
     burma: "MM", myanmar: "MM", uae: "AE", "united arab emirates": "AE",
+    "u.s.": "US", "u.s.a.": "US", "hong kong": "HK", macau: "MO", macao: "MO",
+    "中国香港": "HK", "中国澳门": "MO",
     "香港": "HK", "澳门": "MO", "台湾": "TW", "中国": "CN", "日本": "JP", "韩国": "KR",
     "朝鲜": "KP", "马来西亚": "MY", "新加坡": "SG", "泰国": "TH", "越南": "VN",
     "印度尼西亚": "ID", "印尼": "ID", "菲律宾": "PH", "葡萄牙": "PT", "西班牙": "ES",
