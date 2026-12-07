@@ -1,13 +1,12 @@
 /* =========================================================
-   Travel Diary · 旅行记录
-   左：照片 / 视频（可添加、可拖拽、可点开大图）
-   右：文字说明（标题、链接行、TL;DR、正文）
-   按月归档，数据保存在本机浏览器（IndexedDB）。
+   Travel Diary
+   Left: photos & videos (add, drag & drop, open in lightbox)
+   Right: written notes (title, links, TL;DR, body)
+   Grouped by month; data stays in the browser (IndexedDB).
    ========================================================= */
 
 const MONTHS_EN = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
-const MONTHS_CN = ["一月", "二月", "三月", "四月", "五月", "六月", "七月", "八月", "九月", "十月", "十一月", "十二月"];
-const WEEKDAYS = ["日", "一", "二", "三", "四", "五", "六"];
+const MONTHS_LONG = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const STORAGE_KEY = "travel-diary-state-v1";
 const LEGACY_STORAGE_KEY = "travel-atlas-state-v1";
 const DB_NAME = "travel-diary-db";
@@ -20,6 +19,8 @@ const SEED_URL = "data/trips.json";
 
 const $ = (selector, scope = document) => scope.querySelector(selector);
 const $$ = (selector, scope = document) => Array.from(scope.querySelectorAll(selector));
+
+const GLOBE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18"></path><ellipse cx="12" cy="12" rx="4" ry="9"></ellipse></svg>';
 
 const els = {
   yearList: $("#yearList"),
@@ -195,10 +196,13 @@ function normalizeMedia(raw) {
   const type = raw.type === "video" ? "video" : "image";
   const src = safeMediaSrc(raw.src);
   if (!src) return null;
+  const dim = (v) => (Number.isFinite(Number(v)) && Number(v) > 0 ? Math.round(Number(v)) : null);
   const media = {
     id: typeof raw.id === "string" && raw.id ? raw.id : uid(),
     type,
     src,
+    width: dim(raw.width),
+    height: dim(raw.height),
     caption: typeof raw.caption === "string" ? raw.caption.slice(0, 80) : "",
     alt: typeof raw.alt === "string" ? raw.alt.slice(0, 120) : ""
   };
@@ -222,7 +226,6 @@ function normalizeTrip(raw) {
   return {
     id,
     city,
-    cityEn: String(raw.cityEn || "").trim().slice(0, 40),
     country: String(raw.country || "").trim().slice(0, 30),
     start,
     end,
@@ -284,7 +287,7 @@ function dateParts(iso) {
     year: y,
     month: m,
     day: d,
-    weekday: WEEKDAYS[date.getUTCDay()]
+    weekend: date.getUTCDay() === 0 || date.getUTCDay() === 6
   };
 }
 
@@ -295,19 +298,21 @@ function daysBetween(start, end) {
   return Math.max(1, Math.round((b - a) / 86400000) + 1);
 }
 
+const shortMonth = (m) => MONTHS_EN[m - 1][0] + MONTHS_EN[m - 1].slice(1).toLowerCase();
+
 function fullRange(trip) {
   const s = dateParts(trip.start);
   const e = dateParts(trip.end);
-  if (trip.start === trip.end) return `${s.year}年${s.month}月${s.day}日`;
-  if (s.year === e.year && s.month === e.month) return `${s.year}年${s.month}月${s.day}日 – ${e.day}日`;
-  if (s.year === e.year) return `${s.year}年${s.month}月${s.day}日 – ${e.month}月${e.day}日`;
-  return `${s.year}年${s.month}月${s.day}日 – ${e.year}年${e.month}月${e.day}日`;
+  if (trip.start === trip.end) return `${shortMonth(s.month)} ${s.day}, ${s.year}`;
+  if (s.year === e.year && s.month === e.month) return `${shortMonth(s.month)} ${s.day} – ${e.day}, ${s.year}`;
+  if (s.year === e.year) return `${shortMonth(s.month)} ${s.day} – ${shortMonth(e.month)} ${e.day}, ${s.year}`;
+  return `${shortMonth(s.month)} ${s.day}, ${s.year} – ${shortMonth(e.month)} ${e.day}, ${e.year}`;
 }
 
 function sortTrips(list = state.trips) {
   return [...list].sort((a, b) => {
     if (a.start !== b.start) return a.start < b.start ? 1 : -1;
-    return a.city.localeCompare(b.city, "zh-Hans-CN");
+    return a.city.localeCompare(b.city);
   });
 }
 
@@ -322,7 +327,7 @@ function visibleTrips() {
   const list = scopedTrips();
   if (!q) return list;
   return list.filter((trip) => {
-    const haystack = [trip.city, trip.cityEn, trip.country, trip.summary, trip.note, trip.tags.join(" ")]
+    const haystack = [trip.city, trip.country, trip.summary, trip.note, trip.tags.join(" ")]
       .join(" ")
       .toLowerCase();
     return haystack.includes(q);
@@ -353,24 +358,38 @@ function highlight(text, query) {
 
 function mediaKindLabel(media) {
   if (!media) return "";
-  return media.type === "video" ? "视频" : "照片";
+  return media.type === "video" ? "video" : "photo";
 }
 
 function countLabel(media) {
   const total = media.length;
   const videos = media.filter((m) => m.type === "video").length;
-  if (!total) return "还没有媒体";
-  if (!videos) return `${total} 张照片`;
-  if (videos === total) return `${total} 段视频`;
-  return `${total} 项（含 ${videos} 段视频）`;
+  if (!total) return "No media yet";
+  if (!videos) return `${total} ${total === 1 ? "photo" : "photos"}`;
+  if (videos === total) return `${total} ${total === 1 ? "video" : "videos"}`;
+  return `${total} items · ${videos} video${videos === 1 ? "" : "s"}`;
+}
+
+// Clamp a media item's intrinsic aspect ratio into a readable range so a very
+// tall portrait or a super-wide panorama doesn't wreck the layout.
+function mediaRatio(media, min = 0.5, max = 3) {
+  const w = Number(media && media.width);
+  const h = Number(media && media.height);
+  if (!(w > 0 && h > 0)) return null;
+  return Math.min(max, Math.max(min, w / h));
+}
+
+function frameStyle(media, min, max) {
+  const ratio = mediaRatio(media, min, max);
+  return ratio ? ` style="aspect-ratio:${ratio.toFixed(4)}"` : "";
 }
 
 function formatClock(iso) {
-  if (!iso) return "尚未保存";
+  if (!iso) return "Not saved yet";
   const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "尚未保存";
+  if (Number.isNaN(d.getTime())) return "Not saved yet";
   const pad = (n) => String(n).padStart(2, "0");
-  return `${d.getMonth() + 1}月${d.getDate()}日 ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  return `${shortMonth(d.getMonth() + 1)} ${d.getDate()}, ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
 function showToast(message) {
@@ -416,7 +435,7 @@ function renderYearNav() {
     years.set(year, (years.get(year) || 0) + 1);
   });
   const sorted = Array.from(years.keys()).sort((a, b) => b - a);
-  const items = [{ key: "all", label: "全部", count: state.trips.length }]
+  const items = [{ key: "all", label: "All", count: state.trips.length }]
     .concat(sorted.map((year) => ({ key: String(year), label: String(year), count: years.get(year) })));
 
   els.yearList.innerHTML = items
@@ -430,8 +449,8 @@ function renderYearNav() {
 function renderMobileYears() {
   if (!els.mobileYear) return;
   const years = Array.from(new Set(state.trips.map((t) => dateParts(t.start).year))).sort((a, b) => b - a);
-  els.mobileYear.innerHTML = [`<option value="all">全部年份</option>`]
-    .concat(years.map((y) => `<option value="${y}">${y} 年</option>`))
+  els.mobileYear.innerHTML = [`<option value="all">All years</option>`]
+    .concat(years.map((y) => `<option value="${y}">${y}</option>`))
     .join("");
   els.mobileYear.value = state.year;
 }
@@ -444,12 +463,12 @@ function renderStats() {
   const media = trips.reduce((sum, t) => sum + t.media.length, 0);
   const days = trips.reduce((sum, t) => sum + daysBetween(t.start, t.end), 0);
   els.railStats.innerHTML = [
-    { value: cities, label: "城市" },
-    { value: months, label: "月份" },
-    { value: media, label: "照片视频" },
-    { value: days, label: "在途天" }
+    { value: cities, label: "cities" },
+    { value: months, label: "months" },
+    { value: media, label: "media" },
+    { value: days, label: "days" }
   ]
-    .map((s) => `<span class="stat"><span class="stat-value">${s.value}</span><span class="stat-label">${s.label}</span></span>`)
+    .map((s) => `<span class="stat"><span class="stat-value">${s.value}</span> ${s.label}</span>`)
     .join("");
 }
 
@@ -482,8 +501,8 @@ function monthBlock(key, list, index) {
     <section class="month" id="month-${key}" style="--i:${index}">
       <header class="month-head">
         <span class="month-number">${String(month).padStart(2, "0")}<sup>${year}</sup></span>
-        <span class="month-label"><strong>${MONTHS_EN[month - 1]} · ${year}</strong><span>${MONTHS_CN[month - 1]}</span></span>
-        <span class="month-count">${list.length} 座城市 · ${mediaCount} 项媒体</span>
+        <span class="month-label"><strong>${MONTHS_LONG[month - 1]} ${year}</strong></span>
+        <span class="month-count">${list.length} ${list.length === 1 ? "city" : "cities"} · ${mediaCount} media</span>
       </header>
       ${list.map((trip) => entryCard(trip)).join("")}
     </section>`;
@@ -494,38 +513,38 @@ function entryCard(trip) {
   const parts = dateParts(trip.start);
   const active = trip.id === state.selectedId;
   const detailUrl = makeTripLink(trip);
+  const title = escapeHtml(trip.city);
 
   const mediaInner = first
     ? first.type === "video"
-      ? videoMarkup(first, "entry-media-video", { muted: true, preload: "metadata", poster: true })
-      : `<img src="${escapeHtml(first.src)}" alt="${escapeHtml(first.alt || `${trip.city} 的旅行照片`)}" loading="lazy" decoding="async">`
+      ? videoThumb(first, trip.city)
+      : `<img src="${escapeHtml(first.src)}" alt="${escapeHtml(first.alt || `${trip.city} travel photo`)}" loading="lazy" decoding="async">`
     : `<span class="media-empty" aria-hidden="true">${escapeHtml(trip.city.slice(0, 1))}</span>`;
 
   const badge = first
-    ? `<span class="media-badge${first.type === "video" ? " is-video" : ""}">${first.type === "video" ? "▶ VIDEO" : "PHOTO"}</span>`
+    ? `<span class="media-badge${first.type === "video" ? " is-video" : ""}">${first.type === "video" ? "VIDEO" : "PHOTO"}</span>`
     : "";
-  const countBadge = trip.media.length > 1 ? `<span class="media-count">${trip.media.length} 项</span>` : "";
+  const countBadge = trip.media.length > 1 ? `<span class="media-count">${trip.media.length}</span>` : "";
 
-  const strip = trip.media.slice(0, 4).map((m, i) => {
+  const strip = trip.media.slice(0, 3).map((m, i) => {
     const thumb = m.type === "video"
       ? (m.poster ? `<img src="${escapeHtml(m.poster)}" alt="">` : `<span class="media-empty" aria-hidden="true">▶</span>`)
       : `<img src="${escapeHtml(m.src)}" alt="" loading="lazy">`;
-    return `<button class="strip-item${i === 0 ? " is-current" : ""}" type="button" data-open-entry="${trip.id}" data-media-index="${i}" aria-label="查看第 ${i + 1} 项媒体">${thumb}</button>`;
+    return `<button class="strip-item${i === 0 ? " is-current" : ""}" type="button" data-open-entry="${trip.id}" data-media-index="${i}" aria-label="Open media ${i + 1}">${thumb}</button>`;
   }).join("");
-  const more = trip.media.length > 4 ? `<span class="strip-more">+${trip.media.length - 4}</span>` : "";
+  const more = trip.media.length > 3 ? `<span class="strip-more">+${trip.media.length - 3}</span>` : "";
 
   const tags = trip.tags.map((tag) => `<span class="tag">${escapeHtml(tag)}</span>`).join("");
   const links = [
-    first ? `<a href="${escapeHtml(first.src)}" target="_blank" rel="noopener" data-media-link="${trip.id}" data-media-index="0">[media]</a>` : "",
-    `<a href="${escapeHtml(detailUrl)}" data-open-entry="${trip.id}">[detail]</a>`,
-    `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${trip.city} ${trip.country}`)}" target="_blank" rel="noopener">[map]</a>`,
-    trip.tags.length ? `<a href="#month-${trip.start.slice(0, 7)}" data-tag-link="${escapeHtml(trip.tags[0])}">[${escapeHtml(trip.tags[0])}]</a>` : ""
+    `<a href="${escapeHtml(detailUrl)}" data-open-entry="${trip.id}">media</a>`,
+    `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${trip.city} ${trip.country}`)}" target="_blank" rel="noopener">map</a>`,
+    trip.tags.length ? `<a href="#month-${trip.start.slice(0, 7)}" data-tag-link="${escapeHtml(trip.tags[0])}">${escapeHtml(trip.tags[0])}</a>` : ""
   ].filter(Boolean);
 
   return `
     <article class="entry${active ? " is-active" : ""}" data-trip-id="${trip.id}" aria-labelledby="title-${trip.id}">
-      <div class="entry-media">
-        <button class="entry-media-btn" type="button" data-open-entry="${trip.id}" aria-label="打开 ${escapeHtml(trip.city)} 的媒体">
+      <div class="entry-media"${frameStyle(first, 0.7, 2.0)}>
+        <button class="entry-media-btn" type="button" data-open-entry="${trip.id}" aria-label="Open ${title} media">
           ${mediaInner}
         </button>
         ${badge}
@@ -534,16 +553,14 @@ function entryCard(trip) {
       </div>
       <div class="entry-body">
         <h3 class="entry-title" id="title-${trip.id}">${highlight(trip.city, state.query)}</h3>
-        ${trip.cityEn ? `<p class="entry-sub">${highlight(trip.cityEn, state.query)}</p>` : ""}
-        <p class="entry-links">${links.map((l, i) => (i ? `<span class="link-sep"></span>${l}` : l)).join("")}</p>
-        <p class="entry-people">${escapeHtml(trip.country || "地点未填写")} · ${fullRange(trip)} · ${daysBetween(trip.start, trip.end)} 天<i>${parts.weekday === "六" || parts.weekday === "日" ? " †" : ""}</i></p>
+        <p class="entry-venue">${escapeHtml(trip.country || "—")}</p>
+        <p class="entry-sub">${fullRange(trip)} · ${daysBetween(trip.start, trip.end)} days</p>
+        <p class="entry-links">${links.map((l, i) => (i ? `<span class="link-sep">·</span>${l}` : l)).join("")}</p>
         ${trip.summary ? `<p class="entry-tldr"><strong>TL;DR:</strong> ${highlight(trip.summary, state.query)}</p>` : ""}
         ${trip.note ? `<p class="entry-note">${highlight(trip.note, state.query)}</p>` : ""}
         <div class="entry-foot">
           <div class="tags">${tags}</div>
-          <button class="entry-open${trip.media.some((m) => m.type === "video") ? " is-video" : ""}" type="button" data-open-entry="${trip.id}">
-            <span class="dot" aria-hidden="true"></span>打开 · ${countLabel(trip.media)}
-          </button>
+          <button class="entry-open" type="button" data-open-entry="${trip.id}">${countLabel(trip.media)} →</button>
         </div>
       </div>
     </article>`;
@@ -560,14 +577,24 @@ function videoMarkup(media, className, opts = {}) {
   return `<video class="${className}" src="${escapeHtml(media.src)}"${poster}${muted} controls preload="${opts.preload || "metadata"}" playsinline></video>`;
 }
 
+// Entry-card video thumbnail: a poster image + play badge, never a nested player
+// (a <video controls> inside a <button> is invalid and hijacks the click).
+function videoThumb(media, city) {
+  const label = escapeHtml(media.alt || `${city} video`);
+  const inner = media.poster
+    ? `<img src="${escapeHtml(media.poster)}" alt="${label}" loading="lazy" decoding="async">`
+    : `<span class="media-empty" aria-hidden="true">▶</span>`;
+  return `${inner}<span class="media-play" aria-hidden="true">▶</span>`;
+}
+
 function emptyState() {
   const searching = state.query.trim();
   return `
     <div class="empty-state">
-      <span class="empty-glyph" aria-hidden="true">${searching ? "？" : "TD"}</span>
-      <h3>${searching ? `没有找到「${escapeHtml(searching)}」` : "这里还没有旅行记录"}</h3>
-      <p>${searching ? "换个城市名、标签或关键词试试，或者清空搜索回到全部记录。" : "添加第一段旅程，左边放照片或视频，右边写说明，它会自动归到对应的月份里。"}</p>
-      <button class="btn btn-primary" type="button" data-action="${searching ? "clear-search" : "add-trip"}">${searching ? "清空搜索" : "＋ 添加第一段旅程"}</button>
+      <span class="empty-glyph" aria-hidden="true">${searching ? "?" : GLOBE_ICON}</span>
+      <h3>${searching ? `Nothing matches “${escapeHtml(searching)}”` : "No entries yet"}</h3>
+      <p>${searching ? "Try another city, tag or keyword — or clear the search to see every entry." : "Add your first trip: photos and videos on the left, notes on the right. It lands in the right month automatically."}</p>
+      <button class="btn btn-primary" type="button" data-action="${searching ? "clear-search" : "add-trip"}">${searching ? "Clear search" : "+ Add first trip"}</button>
     </div>`;
 }
 
@@ -582,7 +609,7 @@ function updateChrome() {
 }
 
 function updateDataStatus() {
-  if (els.dataCount) els.dataCount.textContent = `${state.trips.length} 段旅程`;
+  if (els.dataCount) els.dataCount.textContent = `${state.trips.length} ${state.trips.length === 1 ? "entry" : "entries"}`;
   if (els.dataSaved) els.dataSaved.textContent = formatClock(state.savedAt);
 }
 
@@ -598,8 +625,8 @@ function renderDetail() {
   if (!trip) {
     els.detailBody.innerHTML = `
       <div class="detail-empty">
-        <p>左侧是照片与视频，右侧是文字说明。<br>点开一段旅程，就能在这里查看全部媒体、补充说明。</p>
-        <button class="btn btn-primary" type="button" data-action="add-trip">＋ 添加一段旅程</button>
+        <p>Photos and videos on the left, notes on the right.<br>Open an entry to see all its media and edit the text.</p>
+        <button class="btn btn-primary" type="button" data-action="add-trip">+ Add a trip</button>
       </div>`;
     return;
   }
@@ -609,45 +636,46 @@ function renderDetail() {
 
   const stage = current
     ? current.type === "video"
-      ? videoMarkup(current, "detail-video", { preload: "metadata" })
-      : `<img src="${escapeHtml(current.src)}" alt="${escapeHtml(current.alt || `${trip.city} 的照片`)}" decoding="async">`
+      ? videoMarkup(current, "detail-video", { preload: "metadata", poster: true })
+      : `<img src="${escapeHtml(current.src)}" alt="${escapeHtml(current.alt || `${trip.city} photo`)}" decoding="async">`
     : `<span class="media-empty" aria-hidden="true">${escapeHtml(trip.city.slice(0, 1))}</span>`;
 
   const list = trip.media.map((m, i) => {
     const inner = m.type === "video"
       ? `${m.poster ? `<img src="${escapeHtml(m.poster)}" alt="" loading="lazy">` : `<span class="media-empty" aria-hidden="true">▶</span>`}<span class="play-dot" aria-hidden="true">▶</span>`
       : `<img src="${escapeHtml(m.src)}" alt="" loading="lazy">`;
-    return `<button class="media-item${i === index ? " is-current" : ""}" type="button" data-pick-media="${i}" aria-label="第 ${i + 1} 项：${mediaKindLabel(m)}">${inner}</button>`;
+    return `<button class="media-item${i === index ? " is-current" : ""}" type="button" data-pick-media="${i}" aria-label="Media ${i + 1}: ${mediaKindLabel(m)}">${inner}</button>`;
   }).join("");
 
   const tags = trip.tags.map((tag) => `<span class="tag">${escapeHtml(tag)}</span>`).join("");
 
   els.detailBody.innerHTML = `
     <div class="detail-intro">
-      <h3 class="detail-city">${escapeHtml(trip.city)}${trip.cityEn ? `<span>${escapeHtml(trip.cityEn)}</span>` : ""}</h3>
+      <h3 class="detail-city">${escapeHtml(trip.city)}</h3>
       <p class="detail-meta">
-        <span>${escapeHtml(trip.country || "地点未填写")}</span>
+        <span>${escapeHtml(trip.country || "—")}</span>
         <span>${fullRange(trip)}</span>
+        <span>${daysBetween(trip.start, trip.end)} days</span>
         <span>${countLabel(trip.media)}</span>
       </p>
     </div>
-    <div class="detail-stage">
+    <div class="detail-stage"${frameStyle(current, 0.56, 2.4)}>
       ${stage}
       ${current && current.caption ? `<span class="stage-caption">${escapeHtml(current.caption)}</span>` : ""}
     </div>
     <div class="media-list">${list}</div>
     <div class="add-media">
-      <button class="add-media-btn" type="button" data-add-media="${trip.id}"><span aria-hidden="true">＋</span><span>添加照片 / 视频</span></button>
-      ${current ? `<button class="add-media-btn" type="button" data-open-lightbox="${index}" aria-label="放大查看"><span aria-hidden="true">⤢</span></button>` : ""}
+      <button class="add-media-btn" type="button" data-add-media="${trip.id}"><span aria-hidden="true">+</span><span>Add photos / videos</span></button>
+      ${current ? `<button class="add-media-btn" type="button" data-open-lightbox="${index}" aria-label="View larger"><span aria-hidden="true">⤢</span></button>` : ""}
     </div>
     ${trip.summary ? `<p class="entry-tldr" style="margin-top:16px"><strong>TL;DR:</strong> ${escapeHtml(trip.summary)}</p>` : ""}
     ${trip.note ? `<div class="detail-note"><p>${escapeHtml(trip.note)}</p></div>` : ""}
     ${tags ? `<div class="tags" style="margin-top:14px">${tags}</div>` : ""}
     <div class="detail-actions">
-      <button class="text-btn" type="button" data-edit="${trip.id}">编辑说明</button>
-      <button class="text-btn danger" type="button" data-delete="${trip.id}">删除这段旅程</button>
+      <button class="text-btn" type="button" data-edit="${trip.id}">Edit note</button>
+      <button class="text-btn danger" type="button" data-delete="${trip.id}">Delete entry</button>
     </div>
-    <p class="drop-hint">提示：把照片或视频拖进这里，也能直接添加</p>`;
+    <p class="drop-hint">Tip: drop photos or videos here to add them.</p>`;
 }
 
 function selectTrip(id, options = {}) {
@@ -669,9 +697,21 @@ function openDetail() {
 }
 
 function closeDetail() {
+  pauseVideos(els.detailBody);
   els.detail.classList.remove("is-open");
   els.detail.setAttribute("aria-hidden", "true");
   syncBodyLock();
+}
+
+function pauseVideos(scope) {
+  if (!scope) return;
+  $$("video", scope).forEach((video) => {
+    try {
+      video.pause();
+    } catch (err) {
+      /* ignore */
+    }
+  });
 }
 
 /* ---------- Theme ---------- */
@@ -679,7 +719,7 @@ function closeDetail() {
 function applyTheme(theme) {
   state.theme = theme === "night" ? "night" : "day";
   document.documentElement.setAttribute("data-theme", state.theme);
-  if (els.themeLabel) els.themeLabel.textContent = state.theme === "night" ? "日间" : "夜间";
+  if (els.themeLabel) els.themeLabel.textContent = state.theme === "night" ? "Day" : "Night";
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute("content", state.theme === "night" ? "#111111" : "#ffffff");
 }
@@ -698,9 +738,8 @@ function openTripDialog(trip = null) {
   hideFormError();
   if (trip) {
     els.tripDialogKicker.textContent = "EDIT ENTRY";
-    els.tripDialogTitle.textContent = `编辑「${trip.city}」`;
+    els.tripDialogTitle.textContent = `Edit ${trip.city}`;
     form.elements.city.value = trip.city;
-    form.elements.cityEn.value = trip.cityEn;
     form.elements.country.value = trip.country;
     form.elements.start.value = trip.start;
     form.elements.end.value = trip.end;
@@ -709,7 +748,7 @@ function openTripDialog(trip = null) {
     form.elements.tags.value = trip.tags.join(", ");
   } else {
     els.tripDialogKicker.textContent = "NEW ENTRY";
-    els.tripDialogTitle.textContent = "添加一段旅程";
+    els.tripDialogTitle.textContent = "Add a trip";
     form.elements.start.value = todayISO();
     form.elements.end.value = todayISO();
   }
@@ -745,17 +784,17 @@ function handleTripSubmit(event) {
   const end = endRaw || start;
 
   if (!city) {
-    showFormError("请填写城市名称。");
+    showFormError("Please enter a city name.");
     form.elements.city.focus();
     return;
   }
   if (!start || !isDate(start)) {
-    showFormError("请选择开始日期。");
+    showFormError("Please pick a start date.");
     form.elements.start.focus();
     return;
   }
   if (endRaw && end < start) {
-    showFormError("结束日期不能早于开始日期。");
+    showFormError("The end date cannot be earlier than the start date.");
     form.elements.end.focus();
     return;
   }
@@ -768,7 +807,6 @@ function handleTripSubmit(event) {
 
   const payload = {
     city: city.slice(0, 24),
-    cityEn: String(data.get("cityEn") || "").trim().slice(0, 40),
     country: String(data.get("country") || "").trim().slice(0, 30),
     start,
     end,
@@ -786,14 +824,14 @@ function handleTripSubmit(event) {
         state.year = "all";
       }
       state.selectedId = trip.id;
-      showToast(`已更新「${trip.city}」`);
+      showToast(`Updated ${trip.city}`);
     }
   } else {
     const trip = normalizeTrip({ ...payload, id: uid(), media: [] });
     state.trips.push(trip);
     state.year = "all";
     state.selectedId = trip.id;
-    showToast(`已添加「${trip.city}」，接下来可以放照片或视频`);
+    showToast(`Added ${trip.city} — now add photos or videos`);
   }
 
   state.savedAt = new Date().toISOString();
@@ -813,7 +851,7 @@ function isMobileDetail() {
   return window.innerWidth <= 820;
 }
 
-// 只滚到条目上沿，避免被 sticky 顶栏盖住
+// Scroll the entry flush to the top, clear of the sticky bar
 function revealEntry(tripId) {
   const node = document.getElementById(`title-${tripId}`);
   if (!node) return;
@@ -825,7 +863,7 @@ function revealEntry(tripId) {
 function deleteTrip(id) {
   const trip = getTrip(id);
   if (!trip) return;
-  const ok = window.confirm(`确定删除「${trip.city}」这段旅程吗？照片和视频也会一起移除。`);
+  const ok = window.confirm(`Delete the ${trip.city} entry? Its photos and videos will be removed too.`);
   if (!ok) return;
   state.trips = state.trips.filter((t) => t.id !== id);
   state.demoIds.delete(id);
@@ -834,7 +872,7 @@ function deleteTrip(id) {
   renderAll();
   if (!getSelectedTrip()) closeDetail();
   persist();
-  showToast(`已删除「${trip.city}」`);
+  showToast(`Deleted ${trip.city}`);
 }
 
 /* ---------- Media handling ---------- */
@@ -846,7 +884,7 @@ async function handleMediaFiles(list, tripId) {
   if (!files.length) return;
   const room = MAX_MEDIA - trip.media.length;
   if (room <= 0) {
-    showToast(`每段旅程最多 ${MAX_MEDIA} 项媒体，先删掉一些再加吧`);
+    showToast(`Up to ${MAX_MEDIA} media per trip — remove a few first`);
     return;
   }
   const accepted = files.slice(0, room);
@@ -857,8 +895,8 @@ async function handleMediaFiles(list, tripId) {
   for (const file of accepted) {
     try {
       if (file.type.startsWith("image/")) {
-        const src = await compressImage(file);
-        trip.media.push({ id: uid(), type: "image", src, caption: "", alt: file.name.replace(/\.[^.]+$/, "") });
+        const { src, width, height } = await compressImage(file);
+        trip.media.push({ id: uid(), type: "image", src, width, height, caption: "", alt: file.name.replace(/\.[^.]+$/, "") });
         added += 1;
       } else if (file.type.startsWith("video/")) {
         if (file.size > MAX_VIDEO_BYTES) {
@@ -867,8 +905,8 @@ async function handleMediaFiles(list, tripId) {
         }
         const src = await readAsDataURL(file);
         const poster = await grabVideoPoster(file).catch(() => "");
-        const duration = await readVideoDuration(file).catch(() => null);
-        trip.media.push({ id: uid(), type: "video", src, poster, duration, caption: "", alt: file.name.replace(/\.[^.]+$/, "") });
+        const probe = await probeVideo(file).catch(() => ({ duration: null, width: null, height: null }));
+        trip.media.push({ id: uid(), type: "video", src, poster, caption: "", alt: file.name.replace(/\.[^.]+$/, ""), ...probe });
         added += 1;
       }
     } catch (err) {
@@ -884,9 +922,9 @@ async function handleMediaFiles(list, tripId) {
     state.savedAt = new Date().toISOString();
     renderAll();
     persist();
-    showToast(`已添加 ${added} 项媒体${skipped ? `，${skipped} 项超出上限` : ""}${failed ? `，${failed} 项读取失败` : ""}`);
+    showToast(`Added ${added} media${skipped ? `, ${skipped} skipped (limit)` : ""}${failed ? `, ${failed} could not be read` : ""}`);
   } else {
-    showToast("没有可添加的照片或视频");
+    showToast("No photos or videos to add");
   }
 }
 
@@ -924,7 +962,7 @@ async function compressImage(file) {
   const bitmap = await loadBitmap(file);
   const width = bitmap.width || bitmap.naturalWidth;
   const height = bitmap.height || bitmap.naturalHeight;
-  if (!width || !height) return readAsDataURL(file);
+  if (!width || !height) return { src: await readAsDataURL(file), width: null, height: null };
   const scale = Math.min(1, MAX_IMAGE_EDGE / Math.max(width, height));
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(width * scale);
@@ -936,7 +974,10 @@ async function compressImage(file) {
   ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
   if (bitmap.close) bitmap.close();
   const dataUrl = canvas.toDataURL("image/jpeg", IMAGE_QUALITY);
-  return dataUrl.length > 40 ? dataUrl : readAsDataURL(file);
+  // Keep the source width/height so the diary can render any aspect ratio.
+  return dataUrl.length > 40
+    ? { src: dataUrl, width: canvas.width, height: canvas.height }
+    : { src: await readAsDataURL(file), width, height };
 }
 
 function grabVideoPoster(file) {
@@ -982,20 +1023,25 @@ function grabVideoPoster(file) {
   });
 }
 
-function readVideoDuration(file) {
+// Read duration + intrinsic size so videos render at their true ratio too.
+function probeVideo(file) {
   return new Promise((resolve) => {
     const url = URL.createObjectURL(file);
     const video = document.createElement("video");
     video.preload = "metadata";
+    const finish = (value) => {
+      URL.revokeObjectURL(url);
+      resolve(value);
+    };
     video.onloadedmetadata = () => {
       const d = Number(video.duration);
-      URL.revokeObjectURL(url);
-      resolve(Number.isFinite(d) ? d : null);
+      finish({
+        duration: Number.isFinite(d) ? d : null,
+        width: video.videoWidth || null,
+        height: video.videoHeight || null
+      });
     };
-    video.onerror = () => {
-      URL.revokeObjectURL(url);
-      resolve(null);
-    };
+    video.onerror = () => finish({ duration: null, width: null, height: null });
     video.src = url;
   });
 }
@@ -1023,11 +1069,11 @@ function renderLightbox() {
   if (!trip || !trip.media.length) return;
   const media = trip.media[state.lightbox.index];
   els.lightboxFigure.innerHTML = media.type === "video"
-    ? videoMarkup(media, "lightbox-video", { preload: "metadata" })
-    : `<img src="${escapeHtml(media.src)}" alt="${escapeHtml(media.alt || `${trip.city} 的照片`)}">`;
+    ? videoMarkup(media, "lightbox-video", { preload: "metadata", poster: true })
+    : `<img src="${escapeHtml(media.src)}" alt="${escapeHtml(media.alt || `${trip.city} photo`)}">`;
   els.lightboxCaption.value = media.caption || "";
   els.lightboxCounter.textContent = `${state.lightbox.index + 1} / ${trip.media.length} · ${mediaKindLabel(media)}`;
-  els.lightboxDelete.textContent = media.type === "video" ? "删除这段视频" : "删除这张照片";
+  els.lightboxDelete.textContent = media.type === "video" ? "Delete this video" : "Delete this photo";
   const single = trip.media.length < 2;
   els.lightboxPrev.hidden = single;
   els.lightboxNext.hidden = single;
@@ -1042,6 +1088,7 @@ function moveLightbox(step) {
 }
 
 function closeLightbox() {
+  pauseVideos(els.lightboxFigure);
   els.lightbox.hidden = true;
   els.lightboxFigure.innerHTML = "";
   syncBodyLock();
@@ -1066,7 +1113,7 @@ function deleteLightboxMedia() {
   if (!trip) return;
   const media = trip.media[state.lightbox.index];
   if (!media) return;
-  const ok = window.confirm(`删除这项${mediaKindLabel(media)}？`);
+  const ok = window.confirm(`Delete this ${mediaKindLabel(media)}?`);
   if (!ok) return;
   trip.media.splice(state.lightbox.index, 1);
   trip.updatedAt = new Date().toISOString();
@@ -1080,7 +1127,7 @@ function deleteLightboxMedia() {
     renderAll();
   }
   persist();
-  showToast(`已删除一项${mediaKindLabel(media)}`);
+  showToast(`Deleted one ${mediaKindLabel(media)}`);
 }
 
 /* ---------- Data dialog ---------- */
@@ -1117,7 +1164,7 @@ function exportData() {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1500);
-  showToast("已导出 JSON 备份");
+  showToast("Exported JSON backup");
 }
 
 async function importData(file) {
@@ -1136,16 +1183,16 @@ async function importData(file) {
     state.savedAt = new Date().toISOString();
     renderAll({ animate: true });
     persist();
-    showToast(`已导入 ${trips.length} 段旅程`);
+    showToast(`Imported ${trips.length} ${trips.length === 1 ? "entry" : "entries"}`);
   } catch (err) {
-    showToast("导入失败：文件不是有效的 Travel Diary 备份");
+    showToast("Import failed: this is not a valid Travel Diary backup");
   }
 }
 
 function resetSeed() {
   loadSeed().then(({ trips }) => {
     if (!trips.length) {
-      showToast("示例数据暂时读不到");
+      showToast("The sample data could not be loaded");
       return;
     }
     state.trips = trips;
@@ -1156,12 +1203,12 @@ function resetSeed() {
     state.savedAt = new Date().toISOString();
     renderAll({ animate: true });
     persist();
-    showToast("已恢复演示内容");
+    showToast("Sample entries restored");
   });
 }
 
 function clearAll() {
-  if (!window.confirm("清空当前浏览器里的所有记录？这个操作不可撤销（仓库里的文件不受影响）。")) return;
+  if (!window.confirm("Clear every entry stored in this browser? This cannot be undone (files in the repo are untouched).")) return;
   state.trips = [];
   state.demoIds = new Set();
   state.selectedId = null;
@@ -1172,7 +1219,7 @@ function clearAll() {
   renderAll();
   closeDetail();
   persist();
-  showToast("已清空本机记录");
+  showToast("Local entries cleared");
 }
 
 function clearDemoContent() {
@@ -1187,7 +1234,7 @@ function clearDemoContent() {
   state.savedAt = new Date().toISOString();
   renderAll();
   persist();
-  showToast("演示内容已移除，现在开始记你自己的旅程吧");
+  showToast("Sample entries removed — your diary starts here");
 }
 
 /* ---------- Search ---------- */
@@ -1197,7 +1244,7 @@ function setQuery(value) {
   const q = value.trim().toLowerCase();
   if (q) {
     const anywhere = sortTrips(state.trips).some((trip) =>
-      [trip.city, trip.cityEn, trip.country, trip.summary, trip.note, trip.tags.join(" ")]
+      [trip.city, trip.country, trip.summary, trip.note, trip.tags.join(" ")]
         .join(" ")
         .toLowerCase()
         .includes(q)
@@ -1461,7 +1508,7 @@ async function init() {
 
   applyTheme(state.theme);
   bindEvents();
-  // 每次打开页面都从列表开始，不自动恢复上次选中的详情面板
+  // Always start on the list; do not reopen the last detail panel on load
   state.selectedId = null;
   renderAll({ animate: true });
   document.documentElement.classList.add("is-ready");
@@ -1470,6 +1517,6 @@ async function init() {
 init().catch((err) => {
   console.error("[travel-diary] init failed", err);
   if (els.timeline) {
-    els.timeline.innerHTML = `<div class="empty-state"><h3>旅行记录没有加载成功</h3><p>请刷新页面重试；如果一直失败，可能是浏览器禁用了本地存储。</p></div>`;
+    els.timeline.innerHTML = `<div class="empty-state"><h3>The diary could not load</h3><p>Refresh the page to try again. If it keeps failing, the browser may have blocked local storage.</p></div>`;
   }
 });

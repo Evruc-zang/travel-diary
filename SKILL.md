@@ -1,9 +1,12 @@
-# SKILL：Travel Diary · 旅行城市记录
+# SKILL：Travel Diary · 旅行城市记录（英文界面 + Palatino 正文）
 
 一本可以自己生长的旅行日记：**左边放照片/视频，右边写文字说明，按月归档去过的城市**。
 纯静态网页（无构建、无依赖、无 CDN），可以直接部署到 GitHub Pages，得到一个可访问的链接。
 
 参考版式：出版物式列表（left media / right text），类似论文站 "Selective Publications"，标题为 **Travel Diary**。
+界面文案**全部英文**，正文字体 `"Palatino Linotype"`（回退 Book Antiqua / Palatino / Georgia）。
+
+在线示例：<https://evruc-zang.github.io/travel-diary/>
 
 ---
 
@@ -35,42 +38,42 @@
 ## 页面结构
 
 ```
-顶部栏：TD / Travel Diary · 旅行记录 · 按月归档   ｜ 数据 · 夜间 · ＋添加旅程
-Hero：TRAVEL DIARY / 旅行记录   →   大标题 "Travel Diary"   →   一句话说明
-索引条：年份筛选（全部 5 / 2026 3 / 2025 2）· 统计（城市/月份/媒体/在途天数）· 搜索
-按月分组：大号月份数字（12 2026 / DEC · 2026 / 十二月 / 1 座城市 · 2 项媒体）
+顶部栏：TD / Travel Diary · Month by month   ｜ Data · Night · + Add trip
+Hero：大标题 "Travel Diary"   →   一句话说明
+索引条：Years（All 5 / 2026 3 / 2025 2）· 统计（cities / months / media / days）· 搜索
+按月分组：月份名 + 年份（December 2026）· 右侧 "1 city · 2 media"
 每条记录（出版物式，左媒体右文字）：
-  左：4:3 媒体框（照片或视频首帧）+ PHOTO/VIDEO 标记 + 项数 + 右上角缩略图条
-  右：城市名 + 英文名
+  左：媒体框（照片或视频封面，按素材自身比例自适应：竖图/方图/横图/全景都不会被裁成同一形状）+ PHOTO/VIDEO 标记 + 项数 + 右上角缩略图条
+  右：城市名（25px bold）
       [media][detail][map][标签]  蓝色链接行
-      国家/地区 · 日期区间 · 天数
+      国家/地区 · 日期区间 · days
       TL;DR: 一句话概括
       正文（默认 3 行）
-      底部：标签 + 「打开 · N 项媒体」
-右侧抽屉（点任意记录打开）：城市大图/播放器、缩略图网格、＋添加照片/视频、放大、说明、编辑、删除
+      底部：标签 + 「2 photos →」
+右侧面板（点任意记录打开）：城市大图/播放器、缩略图网格、Add photos / videos、放大、说明、Edit note、Delete entry
 ```
 
 交互要点：
 
 - 点整条记录、媒体、`[detail]`、缩略图条 → 打开右侧详情抽屉，并切到对应媒体。
 - `[media]` → 直接大图预览；`[map]` → Google 地图搜索城市；`[标签]` → 立即搜索该标签。
-- 抽屉里可以 **点「＋ 添加照片 / 视频」或把文件直接拖进抽屉**。
-- 「数据」→ 导出 JSON 备份 / 导入 JSON / 恢复演示内容 / 清空本机记录。
+- 面板里可以 **点「Add photos / videos」或把文件直接拖进面板**。
+- 「Data」→ Export JSON / Import JSON / Restore sample / Clear everything。
 - `Esc` 关闭大图 → 抽屉；方向键切换媒体。
 
 ---
 
 ## 两种「加记录」的方式（重要）
 
-1. **在网页里加（自己看）**：右上角「＋ 添加旅程」→ 存进当前浏览器的 IndexedDB。
-   - 可以随时改、上传照片/视频、拖动排序入口、编辑说明。
+1. **在网页里加（自己看）**：右上角「+ Add trip」→ 存进当前浏览器的 IndexedDB。
+   - 可以随时改、上传照片/视频、编辑说明。
    - 只有这台设备 + 这个浏览器能看到。
 2. **改 `data/trips.json`（所有人看）**：push 之后 GitHub Pages 更新，任何访问者都能看到。
    - 适合「正式发布」的行程，也是给 agent 批量录入的入口。
 
-两边可以互相流转：网页「数据」→「导出 JSON 备份」，得到的 `trips` 数组可以直接写回 `data/trips.json`。
+两边可以互相流转：网页「Data」→「Export JSON」，得到的 `trips` 数组可以直接写回 `data/trips.json`。
 
-> 首次访问时浏览器里没有存档，页面会用 `data/trips.json` 作为演示内容，并在右上角显示「演示内容 · 换成我的」。
+> 首次访问时浏览器里没有存档，页面会用 `data/trips.json` 作为演示内容，并显示 "Sample entries · Use my own"。
 
 ---
 
@@ -80,25 +83,24 @@ Hero：TRAVEL DIARY / 旅行记录   →   大标题 "Travel Diary"   →   一�
 {
   "meta": {
     "title": "Travel Diary",
-    "subtitle": "左边放照片和视频，右边写旅途说明，按月归档去过的城市。",
+    "subtitle": "Photos and videos on the left, notes on the right — every city filed under its month.",
     "owner": "Evruc-zang",
-    "version": "2027.1.0",
+    "version": "2027.1.1",
     "demo": true
   },
   "trips": [
     {
       "id": "trip_2026_10_lisbon",
-      "city": "里斯本",
-      "cityEn": "Lisbon",
-      "country": "葡萄牙",
+      "city": "Lisbon",
+      "country": "Portugal",
       "start": "2026-10-21",
       "end": "2026-10-27",
-      "summary": "一句话 TL;DR，显示在正文上方。",
-      "note": "更长的文字说明，可以换行。",
-      "tags": ["电车", "老城"],
+      "summary": "TL;DR shown above the notes.",
+      "note": "Longer notes. Line breaks are kept.",
+      "tags": ["Trams", "Old town"],
       "media": [
-        { "type": "image", "src": "assets/images/lisbon-1.jpg", "caption": "28 路电车", "alt": "里斯本黄色电车" },
-        { "type": "video", "src": "assets/media/lisbon.webm", "poster": "assets/images/lisbon-1.jpg", "caption": "傍晚的电车" }
+        { "type": "image", "src": "assets/images/lisbon-1.jpg", "width": 1600, "height": 1200, "caption": "Tram 28", "alt": "A yellow tram in Lisbon" },
+        { "type": "video", "src": "assets/media/lisbon.webm", "poster": "assets/images/lisbon-1.jpg", "width": 1920, "height": 1080, "duration": 12.4, "caption": "Tram at dusk" }
       ]
     }
   ]
@@ -112,8 +114,10 @@ Hero：TRAVEL DIARY / 旅行记录   →   大标题 "Travel Diary"   →   一�
 - **月份分组取 `start` 的月份**——要记在某个月，就把开始日期写在该月。
 - `media[].type` 只能是 `image` 或 `video`（缺省按图片处理）。
 - `media[].src` 支持：相对路径（推荐，放 `assets/images/`、`assets/media/`）、`https://…`、`data:image/…` / `data:video/…`。
-- 网页上传：照片会压缩成最长边 1800px 的 JPEG（约 200–500KB），视频保留原文件但单条上限 60MB；每条旅程最多 30 项媒体。
-- `poster` 是视频封面（可选）；网页添加视频时会自动截帧生成。
+- `width` / `height`（可选）：素材原始像素尺寸。填写后列表与详情会按素材真实比例布局，竖图、方图、全景都不会被裁成同一形状；缺省时回退到默认 4:3。网页上传会自动写入。
+- 界面是纯英文的：城市、国家、标签、说明都建议写英文，避免中英混排。
+- 网页上传：照片会压缩成最长边 1800px 的 JPEG（约 200–500KB），并记录原始 `width` / `height`；视频保留原文件但单条上限 60MB；每条旅程最多 30 项媒体。
+- `poster` 是视频封面（可选）；网页添加视频时会自动截帧生成，并在详情面板 / 大图预览中直接播放。
 
 ---
 
@@ -121,13 +125,13 @@ Hero：TRAVEL DIARY / 旅行记录   →   大标题 "Travel Diary"   →   一�
 
 ```powershell
 # 追加一条记录（媒体留空，之后在网页里上传，或手动写 media）
-node scripts/add-trip.mjs --city "京都" --en "Kyoto" --country "日本 · 关西" `
-  --start 2026-12-03 --end 2026-12-07 --tags "红叶,寺院" `
-  --summary "赶在红叶落尽之前，去京都走了五天。" `
-  --note "清晨六点从东福寺走出来……"
+node scripts/add-trip.mjs --city "Kyoto" --country "Japan · Kansai" `
+  --start 2026-12-03 --end 2026-12-07 --tags "Autumn leaves,Temples" `
+  --summary "Five days in Kyoto while the maple leaves were still on the trees." `
+  --note "Out of Tofuku-ji before six…"
 
 # 带一张本地图片（会被复制到 assets/images/ 并写成相对路径）
-node scripts/add-trip.mjs --city "杭州" --start 2026-05-02 --image "D:\photos\west-lake.jpg"
+node scripts/add-trip.mjs --city "Hangzhou" --start 2026-05-02 --image "D:\photos\west-lake.jpg"
 ```
 
 脚本只修改 `data/trips.json`，不碰网页存档；改完 `git commit && git push` 即对所有访问者生效。
@@ -144,7 +148,7 @@ git commit -m "travel diary: init"
 
 # 2. 建仓库（token 从 git 凭据管理器取，绝不打印）
 $token = ("protocol=https`nhost=github.com`n`n" | git credential fill | Select-String '^password=(.*)$').Matches.Groups[1].Value
-$body = @{ name = "travel-diary"; description = "Travel Diary · 按月份记录的旅行城市主页"; private = $false } | ConvertTo-Json
+$body = @{ name = "travel-diary"; description = "Travel Diary - month-based city travel journal"; private = $false } | ConvertTo-Json
 Invoke-RestMethod -Method Post -Uri "https://api.github.com/user/repos" -Headers @{ Authorization = "token $token"; "User-Agent" = "dsh" } -Body $body -ContentType "application/json"
 
 # 3. 推送
@@ -183,15 +187,15 @@ python -m http.server 8765 --bind 127.0.0.1
 
 1. **标题 / 文案**：`index.html` 里 `.brand-title`、`.hero-title`（Travel Diary）、`.hero-desc`、`<title>`、`meta[name=description]`。
 2. **配色**：`assets/css/style.css` 顶部 `:root`（`--ink`、`--accent`、`--line`、`--media` 等）；夜间模式在 `[data-theme="night"]`。
-3. **字体**：`--font-body` / `--font-mono`，全部系统字体，不依赖 CDN。
-4. **媒体尺寸**：`--media: 300px` 控制左侧媒体栏宽度；`.entry-media { aspect-ratio: 4/3 }` 控制比例。
+3. **字体**：`--font-body` = `"Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif`（`--font-mono` 同族）；全部系统字体，不依赖 CDN。
+4. **媒体尺寸**：`--media: 300px` 控制左侧媒体栏宽度；`.entry-media { aspect-ratio: 4/3 }` 只是无尺寸信息时的兜底比例，素材带 `width`/`height` 时会按真实比例自适应。
 5. **正式使用**：把 `data/trips.json` 的 `trips` 换成自己的数组，`meta.demo` 设为 `false`。
 
 ---
 
 ## 常见问题
 
-- **网页上加了记录，别人看不到？** 正常：页面编辑存在本机 IndexedDB。要让所有人看到，把导出的 JSON 写进 `data/trips.json` 并 push。
+- **网页上加了记录，别人看不到？** 正常：页面编辑存在本机 IndexedDB。要让所有人看到，把导出的 JSON 写进 `data/trips.json` 并 push（或用 `scripts/add-trip.mjs`）。
 - **视频很大怎么办？** 浏览器里添加的视频会以 base64 存进 IndexedDB，单条上限 60MB；正式发布建议把视频放进 `assets/media/` 并在 `trips.json` 里写相对路径。
-- **换电脑怎么带走？** 「数据」→「导出 JSON 备份」，在另一台设备「导入 JSON」。
+- **换电脑怎么带走？** 「Data」→「Export JSON」，在另一台设备「Import JSON」。
 - **隐私**：不要在公开仓库放精确住址、证件照等敏感信息。
