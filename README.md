@@ -23,6 +23,7 @@ The interface is English throughout and set in Palatino Linotype, with a small g
 - **Media left, notes right** — each frame adapts to the photo's own aspect ratio (portrait, square or panorama), so nothing is cropped to a fixed shape. Videos show a poster frame with ▶ and a thumbnail strip sits in the corner.
 - **Add photos** — open an entry → *Add photos / videos*, or drag files onto the panel. Images are compressed to a 1800 px long edge before they are stored, and their width / height are kept so the diary can lay them out at the right proportions.
 - **Add videos** — any format the browser can play (mp4 / webm / mov) is stored and plays inline in the detail panel and lightbox; the first frame is grabbed as the poster.
+- **Set the cover** — choose which photo or video leads each entry: tap the ★ on any thumbnail in the detail panel, or *Set as cover* in the lightbox. Defaults to the first item when none is chosen.
 - **Notes** — city, region / country, start and end date, a one-line TL;DR (`summary`), the notes body (`note`) and tags.
 - **Year filter and search** — search cities, notes and tags; matches are highlighted, and clicking a tag runs the search.
 - **Lightbox** — full-size media with caption editing, previous / next and delete.

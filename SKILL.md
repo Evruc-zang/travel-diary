@@ -58,6 +58,7 @@ Hero：大标题 "Travel Diary"   →   一句话说明
 - 点整条记录、媒体、`[detail]`、缩略图条 → 打开右侧详情抽屉，并切到对应媒体。
 - `[media]` → 直接大图预览；`[map]` → Google 地图搜索城市；`[标签]` → 立即搜索该标签。
 - 面板里可以 **点「Add photos / videos」或把文件直接拖进面板**。
+- **设首图**：详情面板每个缩略图左上角的 ★ 点一下即设为该条记录的首图（大图预览里也有「Set as cover」）。未设置时默认用第一项。
 - 「Data」→ Export JSON / Import JSON / Restore sample / Clear everything。
 - `Esc` 关闭大图 → 抽屉；方向键切换媒体。
 
@@ -98,9 +99,10 @@ Hero：大标题 "Travel Diary"   →   一句话说明
       "summary": "TL;DR shown above the notes.",
       "note": "Longer notes. Line breaks are kept.",
       "tags": ["Trams", "Old town"],
+      "cover": "img_lisbon_2",
       "media": [
-        { "type": "image", "src": "assets/images/lisbon-1.jpg", "width": 1600, "height": 1200, "caption": "Tram 28", "alt": "A yellow tram in Lisbon" },
-        { "type": "video", "src": "assets/media/lisbon.webm", "poster": "assets/images/lisbon-1.jpg", "width": 1920, "height": 1080, "duration": 12.4, "caption": "Tram at dusk" }
+        { "id": "img_lisbon_1", "type": "image", "src": "assets/images/lisbon-1.jpg", "width": 1600, "height": 1200, "caption": "Tram 28", "alt": "A yellow tram in Lisbon" },
+        { "id": "img_lisbon_2", "type": "video", "src": "assets/media/lisbon.webm", "poster": "assets/images/lisbon-1.jpg", "width": 1920, "height": 1080, "duration": 12.4, "caption": "Tram at dusk" }
       ]
     }
   ]
@@ -113,6 +115,8 @@ Hero：大标题 "Travel Diary"   →   一句话说明
 - `start` / `end` 用 `YYYY-MM-DD`；`end` 不早于 `start`；只写 `start` 时按单日旅程处理。
 - **月份分组取 `start` 的月份**——要记在某个月，就把开始日期写在该月。
 - `media[].type` 只能是 `image` 或 `video`（缺省按图片处理）。
+- `media[].id`（可选）：建议给每项一个唯一 id（`cover` 靠它引用；缺省会自动生成）。
+- `cover`（可选）：首图，填某个 `media[].id`。列表卡片、折叠态都用它作为封面；缺省或指向不存在的 id 时回退到第一项。网页里点缩略图 ★ 或大图「Set as cover」会自动写入。
 - `media[].src` 支持：相对路径（推荐，放 `assets/images/`、`assets/media/`）、`https://…`、`data:image/…` / `data:video/…`。
 - `width` / `height`（可选）：素材原始像素尺寸。填写后列表与详情会按素材真实比例布局，竖图、方图、全景都不会被裁成同一形状；缺省时回退到默认 4:3。网页上传会自动写入。
 - 界面是纯英文的：城市、国家、标签、说明都建议写英文，避免中英混排。

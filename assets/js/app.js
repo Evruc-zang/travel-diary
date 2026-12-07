@@ -63,6 +63,7 @@ const els = {
   lightboxCaption: $("#lightboxCaption"),
   lightboxCounter: $("#lightboxCounter"),
   lightboxDelete: $("#lightboxDelete"),
+  lightboxCover: $("#lightboxCover"),
   lightboxClose: $("#lightboxClose"),
   lightboxPrev: $("#lightboxPrev"),
   lightboxNext: $("#lightboxNext"),
@@ -223,6 +224,7 @@ function normalizeTrip(raw) {
   const legacyPhotos = Array.isArray(raw.photos) ? raw.photos : [];
   const mediaSource = Array.isArray(raw.media) ? raw.media : legacyPhotos.map((p) => ({ ...p, type: "image" }));
   const media = mediaSource.map(normalizeMedia).filter(Boolean).slice(0, MAX_MEDIA);
+  const cover = typeof raw.cover === "string" ? raw.cover : "";
   return {
     id,
     city,
@@ -235,6 +237,7 @@ function normalizeTrip(raw) {
       ? raw.tags.map((t) => String(t).trim()).filter(Boolean).slice(0, 8)
       : [],
     media,
+    cover: cover && media.some((m) => m.id === cover) ? cover : "",
     updatedAt: typeof raw.updatedAt === "string" ? raw.updatedAt : new Date().toISOString()
   };
 }
@@ -384,6 +387,21 @@ function frameStyle(media, min, max) {
   return ratio ? ` style="aspect-ratio:${ratio.toFixed(4)}"` : "";
 }
 
+// The cover (首图) is an explicitly chosen media id, falling back to the first item.
+function coverMedia(trip) {
+  if (!trip || !trip.media.length) return null;
+  if (trip.cover) {
+    const found = trip.media.find((m) => m.id === trip.cover);
+    if (found) return found;
+  }
+  return trip.media[0];
+}
+
+function coverIndex(trip) {
+  const cover = coverMedia(trip);
+  return cover ? trip.media.indexOf(cover) : 0;
+}
+
 function formatClock(iso) {
   if (!iso) return "Not saved yet";
   const d = new Date(iso);
@@ -509,7 +527,8 @@ function monthBlock(key, list, index) {
 }
 
 function entryCard(trip) {
-  const first = trip.media[0] || null;
+  const first = coverMedia(trip);
+  const firstIndex = coverIndex(trip);
   const parts = dateParts(trip.start);
   const active = trip.id === state.selectedId;
   const detailUrl = makeTripLink(trip);
@@ -530,7 +549,7 @@ function entryCard(trip) {
     const thumb = m.type === "video"
       ? (m.poster ? `<img src="${escapeHtml(m.poster)}" alt="">` : `<span class="media-empty" aria-hidden="true">▶</span>`)
       : `<img src="${escapeHtml(m.src)}" alt="" loading="lazy">`;
-    return `<button class="strip-item${i === 0 ? " is-current" : ""}" type="button" data-open-entry="${trip.id}" data-media-index="${i}" aria-label="Open media ${i + 1}">${thumb}</button>`;
+    return `<button class="strip-item${i === firstIndex ? " is-current" : ""}" type="button" data-open-entry="${trip.id}" data-media-index="${i}" aria-label="Open media ${i + 1}">${thumb}</button>`;
   }).join("");
   const more = trip.media.length > 3 ? `<span class="strip-more">+${trip.media.length - 3}</span>` : "";
 
@@ -544,7 +563,7 @@ function entryCard(trip) {
   return `
     <article class="entry${active ? " is-active" : ""}" data-trip-id="${trip.id}" aria-labelledby="title-${trip.id}">
       <div class="entry-media"${frameStyle(first, 0.7, 2.0)}>
-        <button class="entry-media-btn" type="button" data-open-entry="${trip.id}" aria-label="Open ${title} media">
+        <button class="entry-media-btn" type="button" data-open-entry="${trip.id}" data-media-index="${firstIndex}" aria-label="Open ${title} media">
           ${mediaInner}
         </button>
         ${badge}
@@ -644,7 +663,11 @@ function renderDetail() {
     const inner = m.type === "video"
       ? `${m.poster ? `<img src="${escapeHtml(m.poster)}" alt="" loading="lazy">` : `<span class="media-empty" aria-hidden="true">▶</span>`}<span class="play-dot" aria-hidden="true">▶</span>`
       : `<img src="${escapeHtml(m.src)}" alt="" loading="lazy">`;
-    return `<button class="media-item${i === index ? " is-current" : ""}" type="button" data-pick-media="${i}" aria-label="Media ${i + 1}: ${mediaKindLabel(m)}">${inner}</button>`;
+    const isCover = trip.cover ? m.id === trip.cover : i === 0;
+    return `<div class="media-cell">
+      <button class="media-item${i === index ? " is-current" : ""}" type="button" data-pick-media="${i}" aria-label="Media ${i + 1}: ${mediaKindLabel(m)}">${inner}</button>
+      <button class="media-cover${isCover ? " is-cover" : ""}" type="button" data-set-cover="${i}" aria-pressed="${isCover}" title="${isCover ? "Current cover" : "Set as cover"}" aria-label="${isCover ? "Current cover image" : "Set as cover image"}">★</button>
+    </div>`;
   }).join("");
 
   const tags = trip.tags.map((tag) => `<span class="tag">${escapeHtml(tag)}</span>`).join("");
@@ -675,7 +698,22 @@ function renderDetail() {
       <button class="text-btn" type="button" data-edit="${trip.id}">Edit note</button>
       <button class="text-btn danger" type="button" data-delete="${trip.id}">Delete entry</button>
     </div>
-    <p class="drop-hint">Tip: drop photos or videos here to add them.</p>`;
+    <p class="drop-hint">Tip: drop photos or videos here to add them. Tap ★ on a thumbnail to set the cover image.</p>`;
+}
+
+function setTripCover(index) {
+  const trip = getSelectedTrip();
+  if (!trip) return;
+  const media = trip.media[Number(index)];
+  if (!media) return;
+  if (trip.cover === media.id) return;
+  trip.cover = media.id;
+  trip.updatedAt = new Date().toISOString();
+  state.savedAt = new Date().toISOString();
+  renderAll();
+  if (!els.lightbox.hidden) renderLightbox();
+  persist();
+  showToast("Cover image updated");
 }
 
 function selectTrip(id, options = {}) {
@@ -1074,6 +1112,12 @@ function renderLightbox() {
   els.lightboxCaption.value = media.caption || "";
   els.lightboxCounter.textContent = `${state.lightbox.index + 1} / ${trip.media.length} · ${mediaKindLabel(media)}`;
   els.lightboxDelete.textContent = media.type === "video" ? "Delete this video" : "Delete this photo";
+  if (els.lightboxCover) {
+    const isCover = trip.cover ? media.id === trip.cover : state.lightbox.index === 0;
+    els.lightboxCover.textContent = isCover ? "★ Current cover" : "Set as cover";
+    els.lightboxCover.classList.toggle("is-cover", isCover);
+    els.lightboxCover.disabled = isCover;
+  }
   const single = trip.media.length < 2;
   els.lightboxPrev.hidden = single;
   els.lightboxNext.hidden = single;
@@ -1116,6 +1160,7 @@ function deleteLightboxMedia() {
   const ok = window.confirm(`Delete this ${mediaKindLabel(media)}?`);
   if (!ok) return;
   trip.media.splice(state.lightbox.index, 1);
+  if (trip.cover && !trip.media.some((m) => m.id === trip.cover)) trip.cover = "";
   trip.updatedAt = new Date().toISOString();
   state.savedAt = new Date().toISOString();
   if (!trip.media.length) {
@@ -1366,6 +1411,11 @@ function bindEvents() {
       openLightbox(Number(zoom.dataset.openLightbox) || 0);
       return;
     }
+    const cover = event.target.closest("[data-set-cover]");
+    if (cover) {
+      setTripCover(Number(cover.dataset.setCover));
+      return;
+    }
     const pick = event.target.closest("[data-pick-media]");
     if (pick) {
       state.lightbox.index = Number(pick.dataset.pickMedia) || 0;
@@ -1460,6 +1510,9 @@ function bindEvents() {
   els.lightboxCaption.addEventListener("change", saveLightboxCaption);
   els.lightboxCaption.addEventListener("blur", saveLightboxCaption);
   els.lightboxDelete.addEventListener("click", deleteLightboxMedia);
+  if (els.lightboxCover) {
+    els.lightboxCover.addEventListener("click", () => setTripCover(state.lightbox.index));
+  }
 
   // Keyboard
   document.addEventListener("keydown", (event) => {
