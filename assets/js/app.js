@@ -1461,8 +1461,9 @@ async function init() {
 
   applyTheme(state.theme);
   bindEvents();
+  // 每次打开页面都从列表开始，不自动恢复上次选中的详情面板
+  state.selectedId = null;
   renderAll({ animate: true });
-  if (state.selectedId) openDetail();
   document.documentElement.classList.add("is-ready");
 }
 

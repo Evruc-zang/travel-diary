@@ -953,13 +953,35 @@ mark { padding: 0 1px; background: #d9e7fb; color: inherit; }
 .data-action.danger strong, .data-action.danger .data-action-icon { color: var(--danger); }
 .data-action.danger:hover { border-color: var(--danger); }
 .fineprint {
-  margin: 20px 32px 28px;
+  margin: 16px 32px 0;
   font-family: var(--font-mono);
   font-size: 8.5px;
   line-height: 1.8;
   color: var(--faint);
 }
 .fineprint code { font-family: var(--font-mono); color: var(--muted); }
+.publish-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0 32px 26px;
+  padding: 11px 12px;
+  border-left: 2px solid var(--accent);
+  background: var(--bg-soft);
+  font-size: 11px;
+  line-height: 1.7;
+  color: var(--ink-soft);
+}
+.publish-note strong { font-weight: 700; }
+.publish-note a {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
 
 /* ---------- Lightbox ---------- */
 
