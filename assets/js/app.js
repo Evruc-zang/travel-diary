@@ -843,6 +843,168 @@ function pauseVideos(scope) {
   });
 }
 
+/* ---------- Date fields (English-only picker) ---------- */
+// The native <input type="date"> renders its calendar/popup in the OS language
+// (e.g. "2026年12月"), which can't be changed from HTML. These fields replace it
+// with a small English calendar so no Chinese text appears.
+
+const WEEKDAYS_SHORT = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
+const dateFieldList = [];
+
+const pad2 = (n) => String(n).padStart(2, "0");
+
+function initDateFields() {
+  $$("[data-date-field]").forEach((root) => {
+    if (root.dataset.bound === "1") return;
+    const field = {
+      root,
+      input: $("[data-date-input]", root),
+      trigger: $("[data-date-trigger]", root),
+      valueEl: $("[data-date-value]", root),
+      pop: $("[data-date-pop]", root),
+      clearable: root.dataset.clearable === "true",
+      open: false,
+      view: null
+    };
+    if (!field.input || !field.trigger || !field.pop) return;
+    root.dataset.bound = "1";
+    dateFieldList.push(field);
+    field.trigger.addEventListener("click", (event) => {
+      event.stopPropagation();
+      toggleDatePop(field);
+    });
+    field.pop.addEventListener("click", (event) => handleDatePopClick(field, event));
+    syncDateField(field);
+  });
+  document.addEventListener("click", (event) => {
+    dateFieldList.forEach((field) => {
+      if (field.open && !field.root.contains(event.target)) closeDatePop(field);
+    });
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") dateFieldList.forEach((field) => field.open && closeDatePop(field));
+  });
+}
+
+function syncDateField(field) {
+  const value = field.input.value;
+  if (isDate(value)) {
+    const [y, m, d] = value.split("-").map(Number);
+    field.valueEl.textContent = `${shortMonth(m)} ${d}, ${y}`;
+    field.valueEl.classList.remove("is-placeholder");
+  } else {
+    field.valueEl.textContent = "Select date";
+    field.valueEl.classList.add("is-placeholder");
+  }
+}
+
+function refreshDateFields() {
+  dateFieldList.forEach(syncDateField);
+}
+
+function focusDateField(name) {
+  const input = els.tripForm ? els.tripForm.elements[name] : null;
+  const field = dateFieldList.find((f) => f.input === input);
+  if (field) field.trigger.focus();
+  else if (input) input.focus();
+}
+
+function dateViewFor(field) {
+  const value = field.input.value;
+  if (isDate(value)) {
+    const [y, m] = value.split("-").map(Number);
+    return { y, m };
+  }
+  const now = new Date();
+  return { y: now.getFullYear(), m: now.getMonth() + 1 };
+}
+
+function toggleDatePop(field) {
+  if (field.open) {
+    closeDatePop(field);
+    return;
+  }
+  dateFieldList.forEach((other) => other !== field && closeDatePop(other));
+  field.view = dateViewFor(field);
+  renderDatePop(field);
+  field.pop.hidden = false;
+  field.open = true;
+  field.trigger.setAttribute("aria-expanded", "true");
+}
+
+function closeDatePop(field) {
+  if (!field.open) return;
+  field.open = false;
+  field.pop.hidden = true;
+  field.trigger.setAttribute("aria-expanded", "false");
+}
+
+function renderDatePop(field) {
+  const { y, m } = field.view;
+  const selected = field.input.value;
+  const today = todayISO();
+  const firstDow = (new Date(y, m - 1, 1).getDay() + 6) % 7;
+  const total = new Date(y, m, 0).getDate();
+  let cells = "";
+  for (let i = 0; i < firstDow; i++) cells += '<span class="cal-empty"></span>';
+  for (let d = 1; d <= total; d++) {
+    const iso = `${y}-${pad2(m)}-${pad2(d)}`;
+    const cls = ["cal-day"];
+    if (iso === selected) cls.push("is-selected");
+    if (iso === today) cls.push("is-today");
+    cells += `<button type="button" class="${cls.join(" ")}" data-cal-day="${iso}">${d}</button>`;
+  }
+  field.pop.innerHTML = `
+    <div class="cal-head">
+      <button type="button" class="cal-nav" data-cal-prev aria-label="Previous month">‹</button>
+      <span class="cal-title">${MONTHS_LONG[m - 1]} ${y}</span>
+      <button type="button" class="cal-nav" data-cal-next aria-label="Next month">›</button>
+    </div>
+    <div class="cal-grid cal-week">${WEEKDAYS_SHORT.map((w) => `<span>${w}</span>`).join("")}</div>
+    <div class="cal-grid cal-days">${cells}</div>
+    <div class="cal-foot">
+      <button type="button" class="cal-link" data-cal-today>Today</button>
+      ${field.clearable ? '<button type="button" class="cal-link cal-clear" data-cal-clear>Clear</button>' : ""}
+    </div>`;
+}
+
+function handleDatePopClick(field, event) {
+  const target = event.target;
+  const prev = target.closest("[data-cal-prev]");
+  const next = target.closest("[data-cal-next]");
+  if (prev || next) {
+    const { y, m } = field.view;
+    const moved = new Date(y, m - 1 + (prev ? -1 : 1), 1);
+    field.view = { y: moved.getFullYear(), m: moved.getMonth() + 1 };
+    renderDatePop(field);
+    return;
+  }
+  const today = target.closest("[data-cal-today]");
+  if (today) {
+    setDateFieldValue(field, todayISO());
+    closeDatePop(field);
+    return;
+  }
+  const clear = target.closest("[data-cal-clear]");
+  if (clear) {
+    setDateFieldValue(field, "");
+    closeDatePop(field);
+    return;
+  }
+  const day = target.closest("[data-cal-day]");
+  if (day) {
+    setDateFieldValue(field, day.dataset.calDay);
+    closeDatePop(field);
+  }
+}
+
+function setDateFieldValue(field, iso) {
+  field.input.value = iso;
+  syncDateField(field);
+  field.input.dispatchEvent(new Event("input", { bubbles: true }));
+  field.input.dispatchEvent(new Event("change", { bubbles: true }));
+}
+
 /* ---------- Theme ---------- */
 
 function applyTheme(theme) {
@@ -881,6 +1043,7 @@ function openTripDialog(trip = null) {
     form.elements.start.value = todayISO();
     form.elements.end.value = todayISO();
   }
+  refreshDateFields();
   els.tripDialog.showModal();
   syncBodyLock();
   setTimeout(() => form.elements.city.focus(), 60);
@@ -919,7 +1082,7 @@ function handleTripSubmit(event) {
   }
   if (!start || !isDate(start)) {
     showFormError("Please pick a start date.");
-    form.elements.start.focus();
+    focusDateField("start");
     return;
   }
   if (endRaw && end < start) {
@@ -1407,6 +1570,8 @@ function findTripId(node) {
 }
 
 function bindEvents() {
+  initDateFields();
+
   // Year filter
   els.yearList.addEventListener("click", (event) => {
     const btn = event.target.closest("[data-year]");
